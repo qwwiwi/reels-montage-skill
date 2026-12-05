@@ -2,3 +2,10 @@
 node_modules/
 __pycache__/
 .venv/
+.pytest_cache/
+# working folders and media of a reel
+in/
+out/
+build/
+*.mp4
+*.mov
