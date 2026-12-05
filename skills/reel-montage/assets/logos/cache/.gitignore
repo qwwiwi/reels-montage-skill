@@ -1,0 +1,3 @@
+# logos fetched by scripts/find_logo.py: a local cache, not vendored
+*
+!.gitignore

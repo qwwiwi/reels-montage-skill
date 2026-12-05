@@ -1,0 +1,27 @@
+{
+ "note": "Ads of 02.12.2026: smoothness over canon rules 2 and 3 (owner). Merge the rhythm and captions blocks into reel_config.json of each ad reel; other projects keep the canon (no such blocks). Pass 3 (Argon on pass 2, 7/6/6/6/7): phrase captions held >= 1 s, panels held >= 2.5 s, fills ease out over >= 1.2 s, no full-screen visual < 3 s. Splits replace short full-screen visuals, so a run of splits may last up to 16 s.",
+ "rhythm": {
+  "profile": "ads-smooth",
+  "max_run_s": 16.0,
+  "speaker_min_s": 2.5,
+  "speaker_max_s": 8.0,
+  "check_shares": false,
+  "max_static_s": 5.0,
+  "min_shot_s": 2.5,
+  "transition_s": 0.38,
+  "calm_scenes": true,
+  "read_min_s": 2.5,
+  "anim_min_s": 1.2,
+  "full_visual_min_s": 3.0
+ },
+ "captions": {
+  "mode": "phrase",
+  "phrase_min_words": 3,
+  "phrase_max_words": 5,
+  "phrase_min_s": 1.0,
+  "phrase_fade": 0.14,
+  "phrase_max_chars": 20,
+  "phrase_words_per_line": 4,
+  "phrase_max_lag": 0.3
+ }
+}

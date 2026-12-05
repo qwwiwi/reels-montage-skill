@@ -1,0 +1,28 @@
+{
+ "note": "source times of the raw take (62.5 s); one take per thought, last complete one. Removed: the repeat «Я эти три месяца откладывал зря» (4.78-6.55), the second «Поэтому» (15.55-15.99), the CTA retakes and slips (38.13-51.38) and «либо в уикенд» (53.20-54.40)",
+ "keep": [
+  [
+   0.96,
+   4.8
+  ],
+  [
+   6.55,
+   15.55
+  ],
+  [
+   15.99,
+   38.12
+  ],
+  [
+   51.38,
+   53.2
+  ],
+  [
+   54.4,
+   61.62
+  ]
+ ],
+ "max_pause": 0.3,
+ "keep_pause": 0.22,
+ "snap": 0.02
+}
