@@ -41,7 +41,7 @@ npm install                             # шрифты и GSAP локально 
 | Переменная | Зачем |
 |---|---|
 | `OPENROUTER_API_KEY` | ваш ключ OpenRouter |
-| `ARGON_MODEL` | id видеомодели на OpenRouter (у нас – Gemini 4 Argon; точный id возьмите на openrouter.ai/models) |
+| `ARGON_MODEL` | id видеомодели на OpenRouter (мы используем `google/gemini-4-argon`) |
 | `OPENROUTER_BASE_URL` | другой адрес API, если нужен (по умолчанию `https://openrouter.ai/api/v1`) |
 
 Без ключа всё остальное работает, ревью агент делает сам по тем же чек-листам.

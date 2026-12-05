@@ -44,7 +44,7 @@ model checks each finding on the frames and fixes exactly that.
 
 ```bash
 export OPENROUTER_API_KEY=...        # your own key, from your secret store; never in a file of this repo
-export ARGON_MODEL=...               # OpenRouter id of a video-capable model (see README)
+export ARGON_MODEL=google/gemini-4-argon   # OpenRouter id of a video-capable model
 RM/argon_review.py --step source     --video source.mp4 --words words.source.raw.json
 RM/argon_review.py --step rough-cut  --video cut.mp4    --words words.json
 RM/argon_review.py --step storyboard --words words.json --plan plan.json
