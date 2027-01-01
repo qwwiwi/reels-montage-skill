@@ -1,0 +1,5 @@
+# Python deps of skills/minimal-montage (the same libraries reel-montage uses)
+pillow>=10                     # title and captions
+faster-whisper>=1.1            # local transcription (MIT), not needed with --engine groq or --transcript
+opencv-python-headless>=4.9,<5 # optional head detection (5.x dropped CascadeClassifier)
+pytest>=8                      # tests

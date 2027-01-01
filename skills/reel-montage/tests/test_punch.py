@@ -205,8 +205,8 @@ def test_punch_font_size_is_100_to_140_and_shrinks_with_length() -> None:
 
 # ---- generator and gate on the example reel ---------------------------------------------------
 
-PUNCH_VISUAL = {"from": {"word": "нажимаешь"}, "to": {"word": "и", "after": 24.6}, "words": ["нажимаешь", "Да"]}   # shot 8, full-screen visual
-PUNCH_SPEAKER = {"from": {"word": "боялся", "after": 18.0}, "to": 19.1, "words": ["боялся"]}       # shot 6, full-screen speaker (17.6-19.2 s)
+PUNCH_VISUAL = {"from": {"word": "отвечаешь"}, "to": {"word": "и", "after": 24.6}, "words": ["отвечаешь", "Да"]}   # shot 8, full-screen visual
+PUNCH_SPEAKER = {"from": {"word": "рутину", "after": 18.0}, "to": 19.1, "words": ["рутину"]}       # shot 6, full-screen speaker (17.6-19.2 s)
 
 
 @pytest.fixture(scope="module")
@@ -216,7 +216,7 @@ def built_punch(tmp_path_factory: pytest.TempPathFactory):  # noqa: ANN201
 
 def test_page_carries_big_punch_words_and_no_running_caption_in_the_window(built_punch) -> None:  # noqa: ANN001
     page = (built_punch.project / "index.html").read_text(encoding="utf-8")
-    assert page.count('data-mode="punch"') == 3                     # нажимаешь, Да, боялся
+    assert page.count('data-mode="punch"') == 3                     # отвечаешь, Да, рутину
     for gid in [g.id for g in built_punch.groups if g.punch]:
         tag = page[page.index(f'id="{gid}"'): page.index(">", page.index(f'id="{gid}"'))]
         size = int(tag.split("font-size:")[1].split("px")[0])
@@ -237,7 +237,7 @@ def _boxes(info, mutate: dict | None = None):  # noqa: ANN001, ANN202
         box.update(mutate.get(g.id, {}))
         caps.append({"id": g.id, "mode": slot.mode, "shot": g.shot_type, "start": g.start, "duration": g.end - g.start, "text": g.text, "w": 680.0, "h": h, **box,
                      "words": [{"text": w.w, "x0": 200.0, "y0": box["y0"], "x1": 300.0, "y1": box["y1"]} for w in g.words]})
-    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ВЫХОДНЫЕ"}}}
+    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ПОРЯДОК"}}}
 
 
 def test_gate_passes_clean_punch_boxes_and_keeps_every_caption_rule(built_punch) -> None:  # noqa: ANN001

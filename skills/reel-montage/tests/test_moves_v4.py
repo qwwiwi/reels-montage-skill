@@ -15,7 +15,7 @@ import reel_plan as rp
 import scene_base
 import scenes
 from conftest import SKILL, build_example, replace_scene
-from reel_config import Account
+from reel_config import Account, load_config
 from scenes import SceneContext
 from test_chips import PNG, chip, ctx_with_assets, logo, scene
 
@@ -151,19 +151,27 @@ def _moves_gate(raw_edit, tmp_path: Path) -> list[str]:  # noqa: ANN001
 def test_measured_in_chrome_full_screen_chips_split_logos_split_follow(tmp_path: Path) -> None:
     def edit(raw: dict) -> None:
         replace_scene(raw, 4, {"kind": "chips", "bg": "dark", "title": "ТЕРМИНАЛ", "items": [
-            {"text": "Терминал", "sign": "-", "at": {"word": "терминал", "after": 12.0}}, {"text": "Не нужен", "sign": "+", "at": {"word": "нужен"}}]})
+            {"text": "Терминал", "sign": "-", "at": {"word": "кодить", "after": 12.0}}, {"text": "Не нужен", "sign": "+", "at": {"word": "придется"}}]})
         replace_scene(raw, 5, {"kind": "logo_pop", "bg": "light", "title": "ПРИЛОЖЕНИЕ", "items": [
-            {"name": "Claude", "file": "claude.png", "at": {"word": "приложение,"}}, {"name": "Claude Code", "file": "marks/codex.png", "at": {"word": "любым"}}]})
-        replace_scene(raw, 9, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "разобраться"}})
+            {"name": "Claude", "file": "claude.png", "at": {"word": "приложение,"}}, {"name": "Claude Code", "file": "marks/codex.png", "at": {"word": "спокойно"}}]})
+        replace_scene(raw, 9, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "подключить"}})
     assert _moves_gate(edit, tmp_path) == []
 
 
 @needs_browser
 def test_measured_in_chrome_full_screen_follow_and_logos_split_chips(tmp_path: Path) -> None:
     def edit(raw: dict) -> None:
-        replace_scene(raw, 8, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "работать."}})
+        replace_scene(raw, 8, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "раскладывается."}})
         replace_scene(raw, 4, {"kind": "logo_pop", "bg": "dark", "items": [
-            {"name": "Claude", "file": "claude.png", "at": {"word": "терминал", "after": 12.0}}, {"name": "Codex", "file": "marks/codex.png", "at": {"word": "нужен."}}]})
+            {"name": "Claude", "file": "claude.png", "at": {"word": "кодить", "after": 12.0}}, {"name": "Codex", "file": "marks/codex.png", "at": {"word": "придется."}}]})
         replace_scene(raw, 5, {"kind": "chips", "bg": "light", "items": [
-            {"text": "Скачал", "sign": "+", "at": {"word": "приложение,"}}, {"text": "Без терминала", "sign": "+", "at": {"word": "любым"}}]})
+            {"text": "Скачал", "sign": "+", "at": {"word": "приложение,"}}, {"text": "Без терминала", "sign": "+", "at": {"word": "спокойно"}}]})
     assert _moves_gate(edit, tmp_path) == []
+
+
+@needs_browser
+def test_measured_in_chrome_the_shipped_example_passes_the_gate(tmp_path: Path) -> None:
+    # the plan of examples/ exactly as a reader gets it goes through the whole pre-render gate of ``reel.py build``
+    info = build_example(tmp_path)
+    found = pg.run_gate(info, _measure(info.project), load_config(tmp_path / "reel_config.json"))
+    assert [f"{v.rule} {v.caption_id} {v.detail}" for v in found] == []

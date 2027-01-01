@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Duplicate-take detector over the transcript of a cut.
 
-A raw take is full of retakes: the author says the same thought two or three times and the first cut keeps them all
-(owner's rejection of 2026-11-11: «Я три месяца откладывал…» then «Я эти три месяца откладывал зря», «…кода. Поэтому
-оказалось…», the call to action said three times). One take per thought stays; this module FAILS the gate while an
-unexplained repeat is left. Three detectors, all fuzzy on normalised words (case, punctuation, ё, endings):
+A raw take is full of retakes: the author says the same thought two or three times and a first cut keeps them all
+(«Я целый год копил хлам…» then «Я ведь целый год копил хлам впустую», «…в архив. Архив потом…», a call to action said
+three times). One take per thought stays; this module FAILS the gate while an unexplained repeat is left. Three detectors, all fuzzy on normalised words (case, punctuation, ё, endings):
 
 * ``sentence`` – two sentences within the window share most of their content words (shorter one: >= 60 %, at least 3);
 * ``ngram`` – the same run of >= 3 words (>= 2 of them content words) twice within the window;
 * ``echo`` – a sentence opens with a word (>= 4 letters) that the previous sentence ended with, the restart slip
-  «…море кода. Поэтому оказалось…».
+  «…всё подряд в архив. Архив потом…».
 
 A deliberate repeat is explained in the plan (``repeats_ok``: phrases); anything else is a failure.
 """

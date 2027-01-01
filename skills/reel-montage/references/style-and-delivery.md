@@ -1,11 +1,11 @@
 # Style, hook, safe zones, loudness, delivery
 
-Style points for every reel (fixed 02.12.2026). Ad reels add the full canon of `ads-canon.md`, which wins over the hold times of
+Style points for every reel. Ad reels add the full canon of `ads-canon.md`, which wins over the hold times of
 item 3 here (panels ≥ 2.5 s, captions in phrases of 3–5 words ≥ 1 s, fills ≥ 1.2 s, no full-screen graphics under 3 s).
 
 ## 1. Speed-up x1.4 right after the cut, BEFORE the graphics
 
-«Speed up the plain video after the cut, then do the animated montage on the sped-up video – then it is not jerky.»
+Speed up the plain video after the cut, then build the animated montage on the sped-up video: then it is not jerky.
 
 Order: cut (jump cuts between phrases done, no graphics) → verify → **x1.4** (`setpts=PTS/1.4` + `atempo=1.4`, pitch kept;
 `scripts/speed_first.py`) → words re-timed `/1.4` (recognised and proofread on the unsped cut; `speed_first.py` divides the times –
@@ -26,16 +26,17 @@ split (~1.5–3 s of the sped-up timeline), then the reel goes on unchanged.
      blue-violet, `codex.png`), files from `assets/brand-logos`, copied as is – **never drawn, never monochrome**. Two tools – two logos.
   2. **Big headline starting with the tool name**: «Claude …», «Codex …», «Claude Code …», «AI-агенты …»; one line, ~84 px, in a paper
      card with the logo(s).
-  3. **2–4 concrete numbered action points** (lime number circles): infinitive verbs, what the viewer will do («Скачать Codex»,
-     «Настроить AGENTS.md», «Собрать дашборд»); each fits one line; they never repeat the headline.
-- **Bottom bar**: a paper bar with the logo(s), a short name and a **lime chip** on the right («за выходные», «2027»).
+  3. **2–4 concrete numbered action points** (lime number circles): infinitive verbs, what the viewer will do («Выбрать папку»,
+     «Описать порядок», «Проверить результат»); each fits one line; they never repeat the headline.
+- **Bottom bar**: a paper bar with the logo(s), a short name and a **lime chip** on the right («за вечер»).
 - **No empty strips, no half-empty cards**: the block fills the top half from the safe zone down to the seam.
 - Ad-safe: no income or money promise, nothing negative about the viewer.
-- **Order of work:** draft frames (PNG + a 4 s clip per reel) go to the author **before** the full render; the full render only after
+- **Order of work:** draft frames (PNG + a 4 s clip per reel) go to the author **before** `--final`; the final only after
   the author accepts them.
-- **Tool:** `scripts/hook_card_drafts.py` – drafts by default (`hook-draft-N.mp4/.png`), `--final` for the full reel: hook layer over
-  the opening split (at most 3 s), **no speed-up**, two `loudnorm` passes (-14 LUFS, true peak ≤ -1 dBTP; the encode targets -1.5
-  because AAC adds ~0.1 dB). The hook texts live in `CARDS` of that script: edit them for your reels.
+- **Tool:** `scripts/hook_card_drafts.py` – input is the reel rendered on the sped-up cut; drafts by default
+  (`hook-draft-N.mp4/.png`), `--final` for the full reel: hook layer over the opening split (at most 3 s), **no speed-up** in
+  either mode, and in the final two `loudnorm` passes (-14 LUFS, true peak ≤ -1 dBTP; the encode targets -1.5
+  because AAC adds ~0.1 dB). The hook texts and video names live in the `--cards` JSON file (`examples/hook-cards.example.json`): write your own.
 - Check: frames at 0 / 0.2 / 1 s, the middle and the end of the final; the hook whole from frame 0, logos in colour, no clipped text,
   no black frames (`blackdetect`), length = sped-up cut length, loudness measured again on the final.
 

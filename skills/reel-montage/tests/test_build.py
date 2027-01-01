@@ -1,4 +1,4 @@
-"""Generator and pre-render gate on the live test reel (words, plan and config of the examples; no browser, no media)."""
+"""Generator and pre-render gate on the example reel (words, plan and config of the examples; no browser, no media)."""
 
 import dataclasses
 import json
@@ -80,7 +80,7 @@ def _boxes(built: bc.BuildInfo, mutate: dict[str, dict] | None = None) -> dict:
         words = [{"text": w.w, "x0": 200.0, "y0": box["y0"], "x1": 300.0, "y1": box["y1"]} for w in g.words]
         caps.append({"id": g.id, "mode": slot.mode, "shot": g.shot_type, "start": g.start, "duration": g.end - g.start, "text": g.text,
                      "w": 680.0, "h": 174.0, **box, "words": words})
-    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ВЫХОДНЫЕ"}}}
+    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ПОРЯДОК"}}}
 
 
 def test_gate_passes_clean_boxes_and_fails_a_caption_over_the_seam(built: bc.BuildInfo) -> None:
@@ -110,7 +110,7 @@ def test_zone_violations_catch_content_in_the_interface_zone_and_overflowing_tex
     assert pg.zone_violations(ok) == []
 
 
-# --- QA-v2 fixes --------------------------------------------------------------------------------
+# --- review fixes -------------------------------------------------------------------------------
 
 def test_text_in_the_mock_ups_is_at_least_32_px(built: bc.BuildInfo) -> None:
     import scenes
@@ -152,7 +152,7 @@ def test_runtime_error_count_of_a_hyperframes_check_report() -> None:
 
     clean = "Lint\n  0 error(s)\n\nRuntime\n  ◇ 0 errors, 0 warnings\n\nLayout\n"
     assert reel.runtime_errors(clean) == 0
-    # console warnings change the form (ads rebuild 02.12.2026, reels 2-5): the old pattern saw no count and failed the build
+    # console warnings change the form (depending on the count): the old pattern saw no count and failed the build
     warned = ("Runtime\n  ⚠ console_warning: GSAP target #s3st1 .x-d not found. https://gsap.com\n"
               "    index.html [data-composition-id] t=0s\n  0 error(s), 7 warning(s), 0 info(s)\n\nLayout\n")
     assert reel.runtime_errors(warned) == 0

@@ -1,49 +1,31 @@
-"""Static hook drafts v5: logo, big headline and points, laid out like the owner's example.
+"""Static hook card: logo, big headline and 2-4 points over the opening split of a reel.
 
-v6 (owner 02.12.2026): texts only, the layout of v5 stays. Every hook gets three concrete points and a bar text given
-by the owner word for word (reels 1, 2, 3, 5); reel 4 keeps its texts and gets the coloured Codex logo back after
-point 1 «Скачать Codex» and in the bottom bar, as in the owner's example. All points fit one line at 50 px.
+The input is the reel rendered by ``reel.py``: it is built on the cut that ``speed_first.py`` has already sped up, so
+drafts and final share one timeline. Nothing is sped up here and no time is re-calculated.
 
-v5 (owner 02.12.2026): the owner showed the v4 hook of reel 4 as the good example («Да, надо: лого, иметь заголовок и
-пункты») and asked every hook to have the same three parts: the coloured logo(s) of the tool, a big headline with the
-tool name first and a short list of 2-4 points; the bottom bar of the example is kept too. Reels 1, 2, 3, 5 are drawn
-as a ``Hook`` (all in headless Chrome, the geometry measured on the reel 4 layer: headline card y 276-426, lime number
-circles d 80 at pitch 99, bar y 774-924), so no card is half empty and the block fills the top half from the safe zone
-to the seam. Reel 4 keeps its v4 layer with the Codex logo only in the headline card.
+Every reel opens with a split scene: the hook card on the dark grid (top half, y 0..960) and the face in the bottom
+half. The cards are described in a JSON file (``--cards``, see ``examples/hook-cards.example.json``). For each card the
+script:
 
-History (v4):
-
-The owner rejected the white plates of v2 and asked for the hook "as we did it last time" (the reel's own hook card of the
-``hc_*`` scenes: Inter Tight, warm paper cards, lime marker, the dark grid) but static and placed at the top (v3).
-v4 keeps that and adds: every Claude / Codex mention in a card gets its real logo in the brand colour
-(files in ``assets/brand-logos``, copied unaltered from the owner's projects, never drawn), the card block sits right under
-the top 14 % safe zone, reel 4 gets the headline card «Codex за выходные» and the final state of its checklist (the number
-slots filled), and the PNG still is taken at a moment of the static hook where the eyes are open.
-
-Every finished reel opens with a split scene: the hook card on the dark grid (top half, y 0..960, the cards at y ~141..750
-and the spoken caption under them) and the face in the bottom half. For each reel the script:
-
-1. takes one frame where the card is complete (``base``) and paints over the pointer with the same pixels from a frame
-   where that spot is clean (``patches``);
+1. takes one frame where the top half is clean (``base``) and, if needed, paints over leftovers (a pointer) with the same
+   pixels from a frame where that spot is clean (``patches``);
 2. composes the still top half in headless Chrome (``hook_card_layer.mjs``): a clean grid repeated from the frame's empty
-   rows, the card block (or, for reel 4, its rows) moved under the safe zone without the caption, the coloured logos
-   and the headline card; every piece moves by the grid phase (mod 54), so the grid stays continuous;
-3. lays this still top half over the reel from 0 s until the split scene ends (the reel's own cut, at most
-   ``MAX_HOOK_SRC`` s of the source), so the face of the bottom half talks under it; after that the reel goes on as is;
-4. writes ``hook-draft-N.mp4`` (first 4 s at x1.4: setpts=PTS/1.4, atempo=1.4) and ``hook-draft-N.png`` (``Card.still``).
+   rows and over it the headline card, the numbered points and the bottom bar, right under the 14 % safe zone;
+3. lays this still top half over the reel from 0 s until the split scene ends (at most ``MAX_HOOK`` = 3 s), so the face
+   of the bottom half talks under it; after that the reel goes on as is;
+4. writes ``hook-draft-N.mp4`` (the first 4 s of the reel) and ``hook-draft-N.png`` (the frame at ``still``).
 
-Final render (``--final``, owner 02.12.2026, after the v6 drafts were accepted): the same still top half over
-the hook seconds of the WHOLE reel, the rest of the reel unchanged, then the whole reel sped up x1.4 as the last step and
-the audio brought to -14 LUFS / -1 dBTP (two ``loudnorm`` passes on the sped-up audio, ``linear=true``, 48 kHz):
-``reklama-rolik-N-final.mp4``.
+Final render (``--final``): the same hook over the whole reel, then loudness (-14 LUFS / -1 dBTP, two ``loudnorm``
+passes). The output is ``<video name>-final.mp4``. Times in the file (``base``, ``still``, patch ``t``) are seconds of
+the input video in both modes.
 
-New order (owner 02.12.2026, replaces «x1.4 last»): the cut is sped up x1.4 BEFORE the graphics
-(``speed_first.py``) and the reel is built on the sped-up timeline, so ``--final`` takes that reel and does NOT speed it
-up again: the hook layer over its first split seconds (at most ``MAX_HOOK_FINAL`` = 3 s), then loudness only. Finished
-graphics are never sped up. (Drafts still preview over a pre-speed render: 4 s at x1.4.)
+JSON: ``{"cards": [{"reel": 1, "video": "reel.mp4", "base": 0.5, "still": 0.5, "hook": {"title": ..., "logos":
+["claude"], "points": [...], "bar": ..., "chip": ...}}]}``. ``video`` is relative to ``--input``; a logo is ``claude``,
+``codex`` or a PNG / SVG / WEBP path relative to the JSON file. Advanced keys follow the dataclasses below:
+``patches``, ``panels``, ``pieces``, ``logos``, ``overlay``, ``headline``, ``phase``, ``note``.
 
-Usage:
-    python3 hook_card_drafts.py --input <dir with reklama-rolik-N.mp4> --out <dir> [--reels 1 2] [--debug] [--final]
+Usage (from the skill folder):
+    .venv/bin/python scripts/hook_card_drafts.py --cards cards.json --input out --out out/hooks [--reels 1 2] [--final]
 """
 
 from __future__ import annotations
@@ -53,16 +35,17 @@ import json
 import logging
 import re
 import subprocess
-from dataclasses import dataclass, field, replace
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass, field, fields
 from pathlib import Path
+from typing import TypeVar
 
-import hook_drafts as hd
+from split_frames import frame_kinds
 
 LOG = logging.getLogger("hook_card_drafts")
 
-SPEED = hd.SPEED
-OUT_SECONDS = hd.OUT_SECONDS
-SRC_SECONDS = hd.SRC_SECONDS
+OUT_SECONDS = 4.0  # length of a draft
 FPS = 30
 W, TOP_H = 1080, 960  # the split scene: graphics on top of y 960, face below
 GRID_TILE = 108  # rows 0..108 of the top half are the empty grid (cell 54 px), two cells high
@@ -71,9 +54,9 @@ SAFE_TOP = int(0.14 * 1920)  # 268
 CARD_TOP = 141  # top of the paper cards in the split scene
 SHIFT = 135  # the cards move from y 141 to 276, right under the safe zone (v3: 162, a dark strip above)
 KEEP_SEAM = 948  # rows from here down stay as in the frame (the seam line of the split)
-MAX_HOOK_SRC = 4.2  # 3 s of the draft at x1.4
-MAX_HOOK_FINAL = 3.0  # the same 3 s on a reel already built on the sped-up timeline
-PAPER = "#FDFBF7"  # the paper of the reels' cards (measured on the frames)
+MAX_HOOK = 3.0  # seconds the static hook stays, drafts and final alike
+HEX_COLOUR = re.compile(r"#[0-9A-Fa-f]{6}")  # a panel colour goes into the page, nothing else is accepted
+PAPER = "#FDFBF7"  # the paper of the cards in the split scene
 SCRIPTS = Path(__file__).resolve().parent
 LOGOS = SCRIPTS.parent / "assets" / "brand-logos"
 CLAUDE = LOGOS / "claude-symbol.svg"  # Claude symbol, #D97757
@@ -135,7 +118,7 @@ class Headline:
 
 @dataclass(frozen=True)
 class Hook:
-    """Hook drawn in Chrome like the owner's example: headline card, numbered points, bottom bar (layer coordinates).
+    """Hook drawn in Chrome: headline card, numbered points, bottom bar (layer coordinates).
 
     ``logos`` go before the headline and before the bar name; ``chip`` is the lime label on the right of the bar.
     The points are centred in ``ROWS_SPAN`` (centres 492 / 591 / 690 for three points, as in the example).
@@ -179,10 +162,10 @@ def hook_items(hook: Hook) -> list[dict[str, object]]:
 
 @dataclass(frozen=True)
 class Card:
-    """One reel: the frame with the complete hook card, the patches that clean it and the layout of the still.
+    """One reel: its video, the clean frame, the patches that clean it and the layout of the still.
 
-    ``panels`` (x, y, w, h, colour) are flat fills painted on the grid first (the dark row panel of reel 4, where the
-    reel covers the grid); ``pieces`` are painted next, in order; ``phase`` is the grid phase, every piece moves by
+    ``panels`` (x, y, w, h, colour) are flat fills painted on the grid first (where the reel covers the grid);
+    ``pieces`` are painted next, in order; ``phase`` is the grid phase, every piece moves by
     ``phase`` (mod 54).
     ``overlay`` pieces are painted after the logo erasers (a word moved to make room for its logo).
     ``still`` is the second of the draft taken for the PNG.
@@ -200,52 +183,166 @@ class Card:
     phase: int = SHIFT
     still: float = 0.5
     hook: Hook | None = None
+    video: str = ""  # file name of the reel, relative to --input
 
 
-# Reel 4: the final state of the checklist at 3.9 s (numbers 1-3 in the slots, the bar full, «за выходные»), the rows
-# packed under the headline card. In the reel the rows lie on a flat dark panel (x 56..1025, no grid lines), so the
-# layout paints that panel and puts row strips on it: 100 px around the row centres 210 / 363 / 516, up to x 760 (the
-# pointer at x ~935 stays out). Every dy is 12 (mod 54), the grid phase of this layout.
-R4_PHASE = 12
-R4_ROWS = ((160, 282), (313, 228), (466, 174))  # (source top of a row strip, dy)
-R4_TILE_DY = 174  # the «Codex» tile (y 600..750, its shadow to ~770)
-R4_PANEL = (56, 432, 970, 590 + R4_TILE_DY - 432, "#12130B")  # from under the headline card down to the tile piece
-
-CARDS: tuple[Card, ...] = (
-    # v5 texts: the tool first (the hook texts of hook_drafts.py), the points from the reel's own hook card.
-    Card(1, 1.2, (Patch(380, 180, 90, 100, 0.3),), "card: 01-04 Агенты/Жизнь/Проекты/Бизнес, «2027 год»",
-         hook=Hook("Claude и Codex", (CLAUDE, CODEX),
-                   ("Сделать агента под задачу", "Запустить проект за вечер", "Автоматизировать рутину"),
-                   "Лучшие агенты", "2027")),
-    Card(2, 0.0, (Patch(910, 660, 110, 100, 0.9),), "card: Claude, Codex, Выходные, «Как изучить / За выходные»",
-         hook=Hook("Claude и Codex", (CLAUDE, CODEX),
-                   ("Поставить Claude Code", "Подключить Codex", "Собрать первого агента"), "Освоить",
-                   "за выходные")),
-    Card(3, 0.0, (Patch(910, 660, 110, 100, 0.9),), "card: Claude, Выходные, «Как изучить / За выходные»",
-         hook=Hook("Claude за выходные", (CLAUDE,),
-                   ("Поставить Claude Code", "Дать первую задачу", "Получить готовый результат"), "Первая задача",
-                   "за выходные")),
-    Card(4, 3.9, (), "«Codex за выходные», 1 Скачать Codex, 2 Настроить AGENTS.md, 3 Собрать дашборд, Codex",
-         panels=(R4_PANEL,),
-         pieces=(*(Piece(80, y, 680, 100, 80, y + dy) for y, dy in R4_ROWS),
-                 Piece(40, 590, 1000, 182, 40, 590 + R4_TILE_DY)),
-         logos=(  # v6: the Codex logo after «Скачать Codex» and in the bar again, as in the owner's example
-             Logo(CODEX, 562, 210 + R4_ROWS[0][1] - 32, 64),  # after «Скачать Codex» (the text ends at x 549)
-             Logo(CODEX, 96, 657 + R4_TILE_DY - 33, 66, (98, 626 + R4_TILE_DY, 150, 62), multiply=True),  # bar
-         ),
-         overlay=(Piece(104, 632, 136, 50, 166, 632 + R4_TILE_DY),),  # the bar's «Codex», moved right of its logo
-         headline=Headline("Codex за выходные", CODEX),
-         phase=R4_PHASE, still=0.7),  # at 0.5 s the eyes are half closed, at 0.7 s open
-    Card(5, 0.6, (Patch(380, 200, 90, 110, 0.0), Patch(40, 550, 460, 210, 1.5)),
-         "card: Внедрить, Свой бизнес, 2027 год, «2027 / Агенты в бизнес»",
-         hook=Hook("AI-агенты в бизнесе", (CLAUDE, CODEX),
-                   ("Найти рутину для агента", "Собрать агента для заявок", "Запустить в работу"), "Ваш бизнес",
-                   "в 2027")),
-)
+SHIPPED_LOGOS = {"claude": CLAUDE, "codex": CODEX}
+_SCALARS: dict[str, tuple[type, ...]] = {"int": (int,), "float": (int, float), "str": (str,), "bool": (bool,)}
+_T = TypeVar("_T")
 
 
-def hook_seconds(kinds: str, cap: float = MAX_HOOK_SRC) -> float:
-    """Source seconds the static hook stays: up to the first frame that is not a split frame, at most ``cap``."""
+def _object(cls: type[_T], data: object, where: str, **nested: Callable[[object, str], object]) -> _T:
+    """Build a dataclass from a JSON object; ``nested`` converts the keys that are not plain values.
+
+    Raises:
+        SystemExit: not an object, an unknown or missing key, a value of the wrong type.
+    """
+    if not isinstance(data, dict):
+        raise SystemExit(f"{where}: expected an object")
+    kinds = {f.name: str(f.type) for f in fields(cls)}
+    unknown = sorted(set(data) - set(kinds))
+    if unknown:
+        raise SystemExit(f"{where}: unknown key {', '.join(unknown)}")
+    values: dict[str, object] = {}
+    for key, value in data.items():
+        if key in nested:
+            values[key] = nested[key](value, f"{where}.{key}")
+            continue
+        allowed = _SCALARS.get(kinds[key])
+        if allowed and (not isinstance(value, allowed) or (isinstance(value, bool) and bool not in allowed)):
+            raise SystemExit(f"{where}.{key}: expected {kinds[key]}, got {value!r}")
+        values[key] = value
+    try:
+        return cls(**values)
+    except TypeError as exc:  # a required key is missing
+        raise SystemExit(f"{where}: {exc}") from exc
+
+
+def _list(value: object, where: str, item: Callable[[object, str], object]) -> tuple:
+    if not isinstance(value, list):
+        raise SystemExit(f"{where}: expected a list")
+    return tuple(item(v, f"{where}[{i}]") for i, v in enumerate(value))
+
+
+def _text(value: object, where: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise SystemExit(f"{where}: expected a non-empty string")
+    return value
+
+
+def _number(value: object, where: str) -> int:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise SystemExit(f"{where}: expected a whole number, got {value!r}")
+    return value
+
+
+def _panel(value: object, where: str) -> tuple[int, int, int, int, str]:
+    if not isinstance(value, list) or len(value) != 5:
+        raise SystemExit(f"{where}: expected [x, y, w, h, colour]")
+    x, y, w, h = (_number(v, where) for v in value[:4])
+    colour = value[4]
+    if not isinstance(colour, str) or not HEX_COLOUR.fullmatch(colour):
+        raise SystemExit(f"{where}: цвет задаётся как #RRGGBB, а не {colour!r}")
+    return x, y, w, h, colour
+
+
+def _box(value: object, where: str) -> tuple[int, ...]:
+    box = _list(value, where, _number)
+    if len(box) != 4:
+        raise SystemExit(f"{where}: expected [x, y, w, h]")
+    return box
+
+
+def parse_card(data: object, where: str, base_dir: Path, number: int) -> Card:
+    """One card of the JSON file; logo paths are relative to ``base_dir``, ``number`` is the default ``reel``."""
+
+    def logo(value: object, at: str) -> Path:
+        name = _text(value, at)
+        return SHIPPED_LOGOS.get(name) or base_dir / Path(name).expanduser()
+
+    def hook(value: object, at: str) -> Hook:
+        return _object(Hook, value, at, logos=lambda v, w: _list(v, w, logo), points=lambda v, w: _list(v, w, _text))
+
+    def piece(value: object, at: str) -> Piece:
+        return _object(Piece, value, at)
+
+    if isinstance(data, dict):
+        data = {"reel": number, **data}
+    card = _object(
+        Card, data, where,
+        patches=lambda v, w: _list(v, w, lambda item, at: _object(Patch, item, at)),
+        panels=lambda v, w: _list(v, w, _panel),
+        pieces=lambda v, w: _list(v, w, piece),
+        overlay=lambda v, w: _list(v, w, piece),
+        logos=lambda v, w: _list(v, w, lambda item, at: _object(Logo, item, at, file=logo, erase=_box)),
+        headline=lambda v, w: _object(Headline, v, w, logo=logo),
+        hook=hook,
+    )
+    if not card.video:
+        raise SystemExit(f"{where}.video: name the video file of this card")
+    if not (card.hook or card.headline or card.pieces):
+        raise SystemExit(f"{where}: нечего рисовать – нужен hook, headline или непустой pieces")
+    return card
+
+
+def load_cards(path: Path) -> tuple[Card, ...]:
+    """Read the ``--cards`` file.
+
+    Raises:
+        SystemExit: the file is missing, is not JSON or does not describe cards.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"{path}: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("cards"), list) or not data["cards"]:
+        raise SystemExit(f'{path}: expected {{"cards": [...]}}')
+    cards = tuple(parse_card(c, f"cards[{i}]", path.resolve().parent, i + 1) for i, c in enumerate(data["cards"]))
+    if len({c.reel for c in cards}) != len(cards):
+        raise SystemExit(f"{path}: two cards have the same reel number, their files would overwrite each other")
+    return cards
+
+
+def final_name(card: Card) -> str:
+    """File name of the final render: the card's video name with ``-final``."""
+    return f"{Path(card.video).stem}-final.mp4"
+
+
+def _file_key(path: Path) -> str:
+    """One key per file on a case-insensitive disk (macOS): resolved, NFC, case folded."""
+    return unicodedata.normalize("NFC", str(path.resolve())).casefold()
+
+
+def check_outputs(cards: list[Card], out_dir: Path, final: bool, sources: list[Path]) -> None:
+    """Refuse, before any render, two finals under one name and an output that is a link or a source file.
+
+    Drafts are named by the card number, so several hook variants of one video are fine; finals are named after the
+    video.
+
+    Raises:
+        SystemExit: a file of a card would write over another final, over a source or through a link.
+    """
+    keys = {_file_key(s) for s in sources}
+    finals: set[str] = set()
+    for card in cards if final else []:
+        key = unicodedata.normalize("NFC", final_name(card)).casefold()
+        if key in finals:
+            raise SystemExit(f"Две карточки дают один файл {final_name(card)} – соберите по одной через --reels")
+        finals.add(key)
+    for card in cards:
+        n = card.reel
+        names = [final_name(card)] if final else [f"hook-draft-{n}.mp4", f"hook-draft-{n}.png"]
+        names += [f"work/{stem}-{n}.png" for stem in ("frame", "tile", "hook-card", "base")]
+        names.append(f"work/layer-{n}.json")
+        for path in (out_dir / name for name in names):
+            if path.is_symlink():
+                raise SystemExit(f"{path} – это ссылка, запись по ней запрещена")
+            if _file_key(path) in keys or any(path.exists() and s.exists() and path.samefile(s) for s in sources):
+                raise SystemExit(f"{path} перезапишет исходный файл – укажите другую папку --out")
+
+
+def hook_seconds(kinds: str, cap: float = MAX_HOOK) -> float:
+    """Seconds the static hook stays: up to the first frame that is not a split frame, at most ``cap``."""
     split = len(kinds) - len(kinds.lstrip("S"))
     return min(split / FPS, cap)
 
@@ -278,6 +375,8 @@ def layout_errors(card: Card) -> list[str]:
             errors.append(f"logo {lg} outside the card area")
     if card.headline and card.headline.y + card.headline.h > KEEP_SEAM:
         errors.append("headline card below the seam")
+    if card.headline and not card.headline.logo.is_file():
+        errors.append(f"logo {card.headline.logo} is missing")
     if card.hook:
         hook = card.hook
         if not hook.logos or not hook.title or not 2 <= len(hook.points) <= 4:
@@ -370,17 +469,16 @@ def render_layer(card: Card, src: Path, work: Path, png: Path) -> None:
 
 
 def make_draft(card: Card, src: Path, out_dir: Path, work: Path, debug: bool) -> None:
-    """Build hook-draft-N.mp4 (4 s at x1.4) and hook-draft-N.png (``card.still``)."""
+    """Build hook-draft-N.mp4 (the first 4 s of the reel) and hook-draft-N.png (``card.still``)."""
     bad = layout_errors(card)
     if bad:
         raise SystemExit(f"reel {card.reel}: {'; '.join(bad)}")
-    kinds = hd.frame_kinds(src, 0.0)
+    kinds = frame_kinds(src, 0.0)
     hook_src = hook_seconds(kinds)
-    LOG.info("reel %d: kinds %s, hook %.2f s of the source (%.2f s of the draft)", card.reel, kinds[:60],
-             hook_src, hook_src / SPEED)
+    LOG.info("reel %d: kinds %s, hook %.2f s", card.reel, kinds[:60], hook_src)
     if hook_src < 1.0:
         raise SystemExit(f"reel {card.reel}: split scene too short for a hook ({hook_src:.2f} s)")
-    if not (card.base < hook_src and card.still < hook_src / SPEED):
+    if not (card.base < hook_src and card.still < hook_src):
         raise SystemExit(f"reel {card.reel}: base {card.base} s or still {card.still} s outside the static hook")
     layer = work / f"hook-card-{card.reel}.png"
     render_layer(card, src, work, layer)
@@ -388,11 +486,10 @@ def make_draft(card: Card, src: Path, out_dir: Path, work: Path, debug: bool) ->
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{card.base:.3f}", "-i", str(src), "-vf",
                         f"crop={W}:{TOP_H}:0:0", "-frames:v", "1", str(work / f"base-{card.reel}.png")], check=True)
     mp4 = out_dir / f"hook-draft-{card.reel}.mp4"
-    graph = (f"[0:v][1:v]overlay=0:0:enable='lt(t,{hook_src:.3f})',format=yuv420p,setpts=PTS/{SPEED}[v];"
-             f"[0:a]atempo={SPEED}[a]")
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-t", f"{SRC_SECONDS:.3f}", "-i", str(src), "-loop", "1", "-i", str(layer),
-         "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", f"{OUT_SECONDS:.3f}", "-r", str(FPS),
+        ["ffmpeg", "-v", "error", "-y", "-t", f"{OUT_SECONDS:.3f}", "-i", str(src), "-loop", "1", "-i", str(layer),
+         "-filter_complex", final_video_graph(hook_src), "-map", "[v]", "-map", "0:a", "-t", f"{OUT_SECONDS:.3f}",
+         "-r", str(FPS),
          "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", str(mp4)],
         check=True,
@@ -405,12 +502,12 @@ def make_draft(card: Card, src: Path, out_dir: Path, work: Path, debug: bool) ->
 
 TARGET_LUFS = -14.0
 TARGET_TP = -1.0
-ENCODE_TP = -1.5  # the AAC encode adds up to ~0.1 dB of true peak (reels 4, 5 came out at -0.95 with -1.0)
+ENCODE_TP = -1.5  # the AAC encode adds up to ~0.1 dB of true peak
 AUDIO_RATE = 48000
 
 
 def final_video_graph(hook_src: float, fade: float = 0.0) -> str:
-    """Video graph of the final: the still layer over the hook seconds of the reel, no speed change.
+    """Video graph of a draft and the final: the still layer over the hook seconds of the reel, no speed change.
 
     ``fade`` > 0 (ads smoothness pass): the layer dissolves over ``fade`` seconds from ``hook_src`` while the
     reel's own soft transition runs under it, instead of vanishing on one frame.
@@ -438,7 +535,7 @@ def parse_loudnorm(stderr: str) -> dict[str, str]:
 
 
 def final_audio_filter(measured: dict[str, str] | None) -> str:
-    """Audio chain of the final: loudnorm only, the audio is already sped up (measuring pass when ``measured`` is None)."""
+    """Audio chain of the final: loudnorm only (measuring pass when ``measured`` is None)."""
     norm = f"loudnorm=I={TARGET_LUFS:g}:TP={ENCODE_TP:g}"
     if measured:
         norm += (f":measured_I={measured['input_i']}:measured_TP={measured['input_tp']}"
@@ -454,36 +551,24 @@ def measure(path: Path, audio_filter: str) -> dict[str, str]:
     return parse_loudnorm(done.stderr)
 
 
-def on_sped_timeline(card: Card, factor: float = SPEED) -> Card:
-    """The card with its frame times (``base``, patch ``t``, ``still``) moved to a reel built on the sped-up cut.
-
-    ``CARDS`` keep the times of the pre-speed renders the drafts were made from; since the final takes a
-    reel whose every word (and so every scene state) comes ``factor`` times earlier: reel 4's complete checklist at
-    3.9 s is at 2.79 s there, inside its 2.83 s split.
-    """
-    return replace(card, base=round(card.base / factor, 3), still=round(card.still / factor, 3),
-                   patches=tuple(replace(p, t=round(p.t / factor, 3)) for p in card.patches))
-
-
 def make_final(card: Card, src: Path, out_dir: Path, work: Path, hook_end: float | None = None, fade: float = 0.0) -> Path:
-    """Build reklama-rolik-N-final.mp4: v6 hook over a reel built on the sped-up cut, -14 LUFS / -1 dBTP.
+    """Build ``<video name>-final.mp4``: the hook over the reel, -14 LUFS / -1 dBTP.
 
     ``hook_end``: the end of the hook shot from the plan (a soft transition blurs the frame kinds, and a split after the hook
     split is not a cut the frames can see); ``fade``: the layer dissolves over that many seconds from ``hook_end``.
     """
-    card = on_sped_timeline(card)
     bad = layout_errors(card)
     if bad:
         raise SystemExit(f"reel {card.reel}: {'; '.join(bad)}")
-    hook_src = hook_seconds(hd.frame_kinds(src, 0.0), MAX_HOOK_FINAL)
+    hook_src = hook_seconds(frame_kinds(src, 0.0))
     if hook_end is not None:
-        hook_src = min(hook_src, hook_end) if fade <= 0 else min(hook_end, MAX_HOOK_FINAL)
+        hook_src = min(hook_src, hook_end) if fade <= 0 else min(hook_end, MAX_HOOK)
     if hook_src < 1.0 or card.base >= hook_src:
         raise SystemExit(f"reel {card.reel}: split scene too short or base outside it ({hook_src:.2f} s)")
     layer = work / f"hook-card-{card.reel}.png"
     render_layer(card, src, work, layer)
     first = measure(src, final_audio_filter(None))
-    mp4 = out_dir / f"reklama-rolik-{card.reel}-final.mp4"
+    mp4 = out_dir / final_name(card)
     graph = f"{final_video_graph(hook_src, fade)};[0:a]{final_audio_filter(first)}[a]"
     done = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(src), "-loop", "1", "-i", str(layer),
@@ -500,30 +585,40 @@ def make_final(card: Card, src: Path, out_dir: Path, work: Path, hook_end: float
     return mp4
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--cards", type=Path, required=True,
+                        help="JSON file with the cards (examples/hook-cards.example.json)")
+    parser.add_argument("--input", type=Path, required=True, help="folder with the videos named in the cards")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--reels", type=int, nargs="*", default=[c.reel for c in CARDS])
+    parser.add_argument("--reels", type=int, nargs="*", default=None, help="card numbers to build (default: all)")
     parser.add_argument("--debug", action="store_true", help="also write the base frames to <out>/work")
     parser.add_argument("--final", action="store_true",
-                        help="reel built on the sped-up cut: reklama-rolik-N-final.mp4 (no speed-up, -14 LUFS)")
+                        help="<video name>-final.mp4: the whole reel with the hook, -14 LUFS")
     parser.add_argument("--hook-end", type=float, default=None, help="end of the hook shot (s), from reel-meta.json; one reel per run")
     parser.add_argument("--fade", type=float, default=0.0, help="dissolve the hook layer over this many seconds (soft transition)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    every_card = load_cards(args.cards)
+    cards = [c for c in every_card if args.reels is None or c.reel in args.reels]
+    missing = [str(args.input / c.video) for c in cards if not (args.input / c.video).is_file()]
+    if missing or not cards:
+        raise SystemExit(f"video not found: {', '.join(missing)}" if missing else "no cards with these numbers")
+    sources = [args.cards, *(args.input / c.video for c in every_card)]
+    for c in every_card:
+        sources += [lg.file for lg in c.logos] + ([c.headline.logo] if c.headline else [])
+        sources += list(c.hook.logos) if c.hook else []
+    check_outputs(cards, args.out, args.final, sources)
     args.out.mkdir(parents=True, exist_ok=True)
     work = args.out / "work"
     work.mkdir(exist_ok=True)
-    for card in CARDS:
-        if card.reel in args.reels:
-            src = args.input / f"reklama-rolik-{card.reel}.mp4"
-            if args.final:
-                make_final(card, src, args.out, work, args.hook_end, args.fade)
-            else:
-                make_draft(card, src, args.out, work, args.debug)
-
+    for card in cards:
+        src = args.input / card.video
+        if args.final:
+            make_final(card, src, args.out, work, args.hook_end, args.fade)
+        else:
+            make_draft(card, src, args.out, work, args.debug)
 
 if __name__ == "__main__":
     main()

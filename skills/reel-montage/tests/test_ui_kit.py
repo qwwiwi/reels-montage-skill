@@ -186,7 +186,7 @@ def _panels_shown(gsap: list[str], ids: list[str], t: float) -> list[str]:
 
 
 def test_hc_services_shows_one_panel_when_a_later_row_is_named_first() -> None:
-    # reel 3 of the ad: «задача» (row 3) was anchored before «команда» (row 2), both panels stayed on screen
+    # «задача» (row 3) is said before «команда» (row 2): only one panel may be on screen
     data = {"items": [{"text": "Процесс", "what": "Каждый процесс", "at": 10.3},
                       {"text": "Команда", "what": "Каждая команда", "at": 11.6},
                       {"text": "Задача", "what": "Каждая задача", "at": 11.0}]}
@@ -199,7 +199,7 @@ def test_hc_services_shows_one_panel_when_a_later_row_is_named_first() -> None:
 
 def test_hc_cta_placeholder_goes_at_once_when_the_code_word_comes() -> None:
     # a 0.05 s fade became 0.25 s under smooth.py and overlapped the code word fading in
-    # (ads rebuild 02.12.2026, reel 2 at 39.26 s: «Регистрация на эфиры» under «БЕСПЛАТНО»)
+    # (the placeholder would show through under the code word)
     import smooth
 
     data = dict(scenes.HC_EXAMPLES["hc_cta"])

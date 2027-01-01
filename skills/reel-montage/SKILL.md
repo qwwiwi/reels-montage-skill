@@ -1,13 +1,13 @@
 ---
 name: reel-montage
 description: >-
-  Montage of vertical talking-head reels (1080x1920, Russian speech by default): cut repeated takes out of a one-camera
+  Animated montage of vertical talking-head reels (1080x1920, Russian speech by default): cut repeated takes out of a one-camera
   recording, speed it up x1.4, then build animation AND our own captions over it in HyperFrames (HTML + paused GSAP) by a fixed
   canon – exact 50/50 split, full-screen visuals and speaker «breaths», UI mock-ups from the speech, captions never over the
-  face, a static written hook on frame 0, a call to action held at the end; ad reels have their own approved canon (smooth
+  face, a static written hook on frame 0, a call to action held at the end; ad reels have their own canon (smooth
   motion, phrase captions, -14 LUFS). Gates before and after the render fail on every rule; a video-capable reviewer (Argon via
-  OpenRouter, optional) reviews every step. Use for «make a reel», «edit my talking-head video», «cut the repeated takes»,
-  «captions not on the face», «ad reel», and in Russian: «собери рилс», «смонтируй рилс», «монтаж рилса», «вырежи повторные
+  OpenRouter, optional) reviews every step. For a plain title and captions over one take use minimal-montage instead. Use for «make an animated reel», «cut the repeated takes»,
+  «captions not on the face», «ad reel», and in Russian: «собери рилс», «анимированный рилс», «вырежи повторные
   дубли», «субтитры не на лице», «рекламный рилс», «анимация и монтаж по эталонам».
 ---
 
@@ -19,7 +19,8 @@ Turns one raw vertical take of a person talking into a finished reel: **1. cut**
 Captions and animation go through HyperFrames only: no second caption renderer (ffmpeg drawtext, ASS, moviepy). Every scene is
 hand-built in Python (`scripts/scenes.py`, `scripts/scene_base.py`); the HyperFrames catalogue is not used.
 
-Paths below are relative to this skill's folder (`skills/reel-montage/`). `RM` = `python3 scripts`.
+Paths below are relative to this skill's folder (`skills/reel-montage/`). `RM` = `.venv/bin/python scripts` (a short form
+in this text, not a shell variable: type it out in full).
 
 ## Model routing
 
@@ -45,10 +46,10 @@ model checks each finding on the frames and fixes exactly that.
 ```bash
 export OPENROUTER_API_KEY=...        # your own key, from your secret store; never in a file of this repo
 export ARGON_MODEL=google/gemini-4-argon   # OpenRouter id of a video-capable model
-RM/argon_review.py --step source     --video source.mp4 --words words.source.raw.json
-RM/argon_review.py --step rough-cut  --video cut.mp4    --words words.json
-RM/argon_review.py --step storyboard --words words.json --plan plan.json
-RM/argon_review.py --step final      --video out/reel.mp4 --plan plan.json --out review.json
+.venv/bin/python scripts/argon_review.py --step source     --video source.mp4 --words words.source.raw.json
+.venv/bin/python scripts/argon_review.py --step rough-cut  --video cut.mp4    --words words.json
+.venv/bin/python scripts/argon_review.py --step storyboard --words words.json --plan plan.json
+.venv/bin/python scripts/argon_review.py --step final      --video out/reel.mp4 --plan plan.json --out review.json
 ```
 
 The script samples frames (2 per second, at most 48; `--inline-video` also sends the MP4 for models that take video), sends them
@@ -64,7 +65,7 @@ key the skill still works: do the same four reviews yourself with a fresh-contex
 
 - `references/canon.md` – the 13 general rules (split 50/50, rhythm, states every 1.5 s, UI mock-ups from the speech, palette,
   captions, hook, ending, framing, smoothness, no filler, readable on a phone, spelling) and which script enforces each one.
-- `references/ads-canon.md` – **ad reels** (approved 02.12.2026): hook v6, x1.4 first, ad-safe text, no dates, «БЕСПЛАТНО» ending,
+- `references/ads-canon.md` – **ad reels**: hook card, x1.4 first, ad-safe text, no dates, «БЕСПЛАТНО» ending,
   -14 LUFS, smoothness over canon 2/3, phrase captions, panels ≥ 2.5 s, no full-screen graphics < 3 s, list rows; which rule wins.
 - `references/style-and-delivery.md` – x1.4 before the graphics, the static hook card, no dates, choosing the hook, safe zones,
   duration freeze, loudness, verification before «done».
@@ -89,7 +90,7 @@ is not in the default place). Put `HF_HOME` inside the project when recognising 
 1. **Transcribe the raw take** (`RM/transcribe.py source.mp4 -o words.source.raw.json`); read the text per speech island
    (silences) and decide takes. Argon step 1.
 2. **One take per thought.** Default: the last complete take; an earlier one stays only when clearly cleaner. False starts, slips
-   and restarts go (a sentence said again with one word changed, a second «Поэтому», a call to action said three times).
+   and restarts go (a sentence said again with one word changed, the same linking word twice in a row, a call to action said three times).
    Write `keep.json` (source ranges, see `examples/keep-test-reel.json`), run `RM/cut_takes.py source.mp4 --keep keep.json -o cut.mp4`.
    Boundaries snap to the quietest 10 ms; pauses longer than 0.3 s shrink to 0.22 s. Re-transcribe the cut and read it: a cut
    inside a word shows as a stray fragment. Argon step 2.
@@ -117,9 +118,18 @@ is not in the default place). Put `HF_HOME` inside the project when recognising 
    shares on the frames, first-frame coverage, static stretches, graphics in 1520–1920, every caption on its real frame (seam,
    clipped, interface zone, face), repeated takes, SSIM sync of full-screen speaker shots, contact sheets (a frame every 0.5 s, every
    0.25 s in the last 6 s). A reel that fails is not handed over.
-9. **Hook and loudness (ad reels).** Hook drafts first (`RM/hook_card_drafts.py --input <dir> --out <dir>`; texts in its `CARDS`),
-   shown to the author; then `--final` puts the static hook over the opening split and brings the audio to -14 LUFS / -1 dBTP.
-   Other reels: loudness by hand (`references/style-and-delivery.md`). Argon step 4 on the final.
+9. **Hook and loudness (ad reels).** Input: the render of step 7 (`out/reel.mp4`). It is already on the sped-up timeline, so
+   nothing is sped up again and times are never re-calculated: `base`, `still` and patch `t` in the cards are seconds of that
+   file. Write `cards.json` after `examples/hook-cards.example.json` (`video` is the file name inside `--input`), then drafts
+   (`hook-draft-N.mp4/.png`):
+
+   ```bash
+   .venv/bin/python scripts/hook_card_drafts.py --cards cards.json --input out --out out/hooks
+   ```
+
+   Show them to the author. After their yes, the same command with `--final` writes `out/hooks/<name>-final.mp4`: the static
+   hook over the opening split and audio at -14 LUFS / -1 dBTP. Other reels: loudness by hand
+   (`references/style-and-delivery.md`). Argon step 4 on the final.
 10. **Look at the frames yourself** (every list and split, the hook at 0 s, the ending and 2.5 s before it), then hand over with the
     report of `references/style-and-delivery.md` «Verification before done». Publishing only on the author's word for this reel.
 
@@ -143,7 +153,7 @@ scripts/find_logo.py          brand logo lookup: assets/logos/ru -> thesvg -> Si
 scripts/measure_boxes.mjs     real boxes in headless Chrome (puppeteer-core from the HyperFrames install)
 scripts/prerender_gate.py     zones, captions vs seam/face, rhythm, static, text >= 32 px (code >= 40), contrast 4.5:1, ending, light share, repeats
 scripts/render_checks.py      pure frame checks; scripts/postrender_check.py decodes the render, runs them, writes contact sheets + postcheck.json
-scripts/hook_card_drafts.py   static hook v6 (drafts, --final with loudness); hook_drafts.py, hook_plate.mjs, hook_card_layer.mjs – its helpers
+scripts/hook_card_drafts.py   static hook card (drafts, --final with loudness); split_frames.py, hook_card_layer.mjs – its helpers
 scripts/argon_review.py       step review by a video-capable model through OpenRouter (optional)
 scripts/{geometry,faces,analysis,reel_captions,reel_config}.py   pure logic, covered by tests/
 assets/brand-logos/           Claude / Codex marks for the hook (trademarks of their owners)

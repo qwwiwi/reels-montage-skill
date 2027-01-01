@@ -1,7 +1,7 @@
 """Frame geometry and caption rules of the reference canon, as pure functions.
 
 Everything is in pixels of the 1080x1920 output frame unless a name says «source». The split is exactly 50/50:
-visual y 0..960, speaker y 960..1920. Hard rules of the owner: a caption never overlaps the face, never straddles the
+visual y 0..960, speaker y 960..1920. Hard rules: a caption never overlaps the face, never straddles the
 seam, never touches y 1520..1920 (Instagram interface) or y < 115 (header). The module has no I/O so every rule can be
 tested without a browser.
 """

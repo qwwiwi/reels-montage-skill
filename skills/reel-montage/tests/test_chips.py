@@ -1,4 +1,4 @@
-"""Plus/minus pills and logo tiles (move 6): plan limits, scene output, logos only from the owner's assets, generator and gate."""
+"""Plus/minus pills and logo tiles: plan limits, scene output, logos only from the author's assets, generator and gate."""
 
 import json
 from pathlib import Path
@@ -81,7 +81,7 @@ def test_items_that_are_not_objects_are_problems_not_crashes() -> None:
 def test_build_plan_refuses_broken_items() -> None:
     words = rp.load_words(EXAMPLES / "words-test-reel.json")
     raw = json.loads((EXAMPLES / "plan-test-reel.json").read_text(encoding="utf-8"))
-    replace_scene(raw, 4, {"kind": "logo_pop", "bg": "light", "items": [{"name": "X", "file": "https://example.com/x.png", "at": {"word": "терминал", "after": 12.0}}]})
+    replace_scene(raw, 4, {"kind": "logo_pop", "bg": "light", "items": [{"name": "X", "file": "https://example.com/x.png", "at": {"word": "кодить", "after": 12.0}}]})
     with pytest.raises(rp.PlanError, match="file"):
         rp.build_plan(raw, words, 41.83)
 
@@ -204,7 +204,7 @@ def test_root_assets_dir_never_copies_a_private_file(tmp_path: Path) -> None:
     rel = str(private.resolve()).lstrip("/")                                          # relative to "/" this names the private file
 
     def edit_plan(raw: dict) -> None:
-        replace_scene(raw, 4, {"kind": "logo_pop", "bg": "dark", "items": [{"name": "X", "file": rel, "at": {"word": "терминал", "after": 12.0}}]})
+        replace_scene(raw, 4, {"kind": "logo_pop", "bg": "dark", "items": [{"name": "X", "file": rel, "at": {"word": "кодить", "after": 12.0}}]})
 
     with pytest.raises(ValueError, match="assets_dir"):
         build_example(tmp_path / "reel", edit_plan=edit_plan, edit_config=lambda raw: raw.update(assets_dir="/"))
@@ -214,11 +214,11 @@ def test_root_assets_dir_never_copies_a_private_file(tmp_path: Path) -> None:
 # ---- generator and gate on the example reel ----------------------------------------------------
 
 CHIPS = {"kind": "chips", "bg": "dark", "title": "ТЕРМИНАЛ", "items": [
-    {"text": "Терминал", "sign": "-", "at": {"word": "терминал", "after": 12.0}},
-    {"text": "Не нужен", "sign": "-", "at": {"word": "нужен"}}]}                                   # shot 4: full-screen visual, 12.13-14.23 s
+    {"text": "Терминал", "sign": "-", "at": {"word": "кодить", "after": 12.0}},
+    {"text": "Не нужен", "sign": "-", "at": {"word": "придется"}}]}                                   # shot 4: full-screen visual, 12.13-14.23 s
 LOGOS = {"kind": "logo_pop", "bg": "light", "title": "ПРИЛОЖЕНИЕ", "items": [
     {"name": "Claude", "file": "claude.png", "at": {"word": "приложение,"}},
-    {"name": "Codex", "file": "marks/codex.png", "at": {"word": "любым"}}]}                         # shot 5: split, 14.23-17.63 s
+    {"name": "Codex", "file": "marks/codex.png", "at": {"word": "спокойно"}}]}                         # shot 5: split, 14.23-17.63 s
 
 
 @pytest.fixture(scope="module")
@@ -251,7 +251,7 @@ def test_gate_fails_a_caption_over_a_logo_tile(built_chips) -> None:  # noqa: AN
                          "words": [{"text": w.w, "x0": 200.0, "y0": y1 - 174, "x1": 300.0, "y1": y1} for w in g.words]})
         card = {"id": "c", "x0": 60.0, "y0": 150.0, "x1": 1020.0, "y1": tile_bottom, "w": 960.0, "h": tile_bottom - 150.0}
         return {"fontsOk": True, "captions": caps, "scenes": [{"id": f"s{sc.n}", "kind": "logo_pop", "zone": "split", "start": sc.start, "dur": sc.end - sc.start,
-                                                              "cards": [card], "loose": [], "parts": []}], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ВЫХОДНЫЕ"}}}
+                                                              "cards": [card], "loose": [], "parts": []}], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ПОРЯДОК"}}}
 
     assert pg.run_gate(built_chips, boxes(740.0), cfg) == []
     assert any(v.rule in ("overlap", "zone") for v in pg.run_gate(built_chips, boxes(900.0), cfg))

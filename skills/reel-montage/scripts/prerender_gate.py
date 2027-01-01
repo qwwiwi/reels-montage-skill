@@ -1,7 +1,7 @@
 """Pre-render gate: real Chrome boxes and the plan against the canon. The build FAILS on any hit.
 
 Inputs are the ``boxes.json`` written by ``measure_boxes.mjs`` and the ``BuildInfo`` of the generator. Rules (canon of the
-reference reels plus the owner's hard rules):
+reference reels plus the hard rules):
 
 * every caption box stays in the band of its shot type, never straddles the seam, is never clipped by the frame margins, never
   touches y < 115 or 1520..1920 and never meets the face box of its shot;

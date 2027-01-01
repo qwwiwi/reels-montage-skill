@@ -90,11 +90,11 @@ def test_static_limit_is_tighter_than_two_seconds() -> None:
 
 
 def test_ending_needs_a_reminder_of_the_code_word(words: list[rp.Word], raw_plan: dict) -> None:
-    raw_plan["cta"] = {"from": {"word": "два"}, "to": {"word": "восемь"}, "word": "ВЫХОДНЫЕ", "word_anchor": {"word": "десять"}}
+    raw_plan["cta"] = {"from": {"word": "два"}, "to": {"word": "восемь"}, "word": "ПОРЯДОК", "word_anchor": {"word": "десять"}}
     plan = rp.build_plan(raw_plan, words, 7.5)
     assert any("reminder" in p for p in rp.reminder_problems(plan))
     last = raw_plan["scenes"][-1]
-    last["reminder"] = {"word": "ВЫХОДНЫЕ", "at": {"word": "десять"}, "type_at": {"word": "десять"}, "send_at": {"word": "десять", "plus": 1.2}}
+    last["reminder"] = {"word": "ПОРЯДОК", "at": {"word": "десять"}, "type_at": {"word": "десять"}, "send_at": {"word": "десять", "plus": 1.2}}
     good = rp.build_plan(raw_plan, words, 7.5)
     assert rp.reminder_problems(good) == []
     last["reminder"]["word"] = "ДРУГОЕ"
@@ -102,9 +102,9 @@ def test_ending_needs_a_reminder_of_the_code_word(words: list[rp.Word], raw_plan
 
 
 def test_code_word_must_be_fully_typed_at_least_2_5_s_before_the_end(words: list[rp.Word], raw_plan: dict) -> None:
-    """QA-v3 #3: the call to action stays readable and unobstructed for at least 2.5 s at the end."""
-    raw_plan["cta"] = {"from": {"word": "два"}, "to": {"word": "восемь"}, "word": "ВЫХОДНЫЕ", "word_anchor": {"word": "десять"}}
-    raw_plan["scenes"][-1]["reminder"] = {"word": "ВЫХОДНЫЕ", "at": {"word": "десять"}, "type_at": {"word": "десять", "plus": 0.4},
+    """The call to action stays readable and unobstructed for at least 2.5 s at the end."""
+    raw_plan["cta"] = {"from": {"word": "два"}, "to": {"word": "восемь"}, "word": "ПОРЯДОК", "word_anchor": {"word": "десять"}}
+    raw_plan["scenes"][-1]["reminder"] = {"word": "ПОРЯДОК", "at": {"word": "десять"}, "type_at": {"word": "десять", "plus": 0.4},
                                           "send_at": {"word": "десять", "plus": 1.4}}
     late = rp.build_plan(raw_plan, words, 7.5)        # typed at 4.4 + 0.8 = 5.2 s -> only 2.3 s left
     assert any("2.5" in p for p in rp.reminder_problems(late))
@@ -113,7 +113,7 @@ def test_code_word_must_be_fully_typed_at_least_2_5_s_before_the_end(words: list
 
 
 def test_light_scenes_are_an_accent_not_the_default(words: list[rp.Word], raw_plan: dict) -> None:
-    """QA-v3 #4: dark + orange by default, light backgrounds at most 25 % of the visual time."""
+    """Dark + orange by default, light backgrounds at most 25 % of the visual time."""
     plan = rp.build_plan(raw_plan, words, 6.0)
     raw_plan["scenes"][0]["bg"] = "light"
     raw_plan["scenes"][1]["bg"] = "light"

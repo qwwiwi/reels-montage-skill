@@ -35,13 +35,13 @@ REMINDER_CPS = 10.0          # typing speed of the reminder (characters per seco
 REMINDER_EARLIEST_S = 4.0    # the code-word reminder appears no earlier than this long before the end ...
 REMINDER_LATEST_S = 1.8      # ... and no later than this (it must stay on screen for a while); its send click is before the last 0.3 s
 
-ZOOM_RANGE = (1.05, 1.18)            # punch-in scale of the speaker; the research saw 112-118 %
+ZOOM_RANGE = (1.05, 1.18)            # punch-in scale of the speaker; 112-118 % looks natural
 ZOOM_MAX_SHOTS = 2
 ZOOM_SANE_MAX = 10.0                 # anything above is a typo; the dosed range is ZOOM_RANGE, this only keeps a malformed number out of float()
 ZOOM_MIN_GAP_S = 6.0                 # a zoom more often than this is a tic, not an accent
 ZOOM_PAUSE_S = 0.25                  # a pause this long also counts as a sentence boundary
 
-PUNCH_MAX = 2                        # key words in a large size per reel: more dilutes the accent (research move 3)
+PUNCH_MAX = 2                        # key words in a large size per reel: more dilutes the accent
 PUNCH_WORDS = (1, 3)
 PUNCH_WINDOW_S = (0.4, 2.5)
 PUNCH_WORD_MIN_S = 0.4               # spoken time per word; on screen it is about 0.11 s less (lead, two-frame gap), still longer than the 0.22 s pop
@@ -56,10 +56,10 @@ LOGO_SUFFIXES = (".svg", ".png", ".webp", ".jpg", ".jpeg")
 CHIP_SIGNS = {"+": "+", "-": "–", "–": "–", "−": "–"}            # a minus is always drawn as an en dash
 
 FOLLOW_KIND = "follow_card"
-FOLLOW_WINDOW = (0.60, 0.90)         # the follow card sits inside this share of the runtime (research of 2026-11-11, move 1)
+FOLLOW_WINDOW = (0.60, 0.90)         # the follow card sits inside this share of the runtime 
 FOLLOW_MIN_S, FOLLOW_MAX_S = 3.0, 4.5
 FOLLOW_FLIP_MARGIN_S = 1.0           # the button flips at least this long after the card starts and this long before it ends
-FOLLOW_CTA_GAP_S = 2.0               # clear time between the card and the call to action (the research prefers 8 s: see SKILL.md)
+FOLLOW_CTA_GAP_S = 2.0               # clear time between the card and the call to action (8 s reads better: see references/dynamics-moves.md)
 
 
 class PlanError(ValueError):
@@ -266,7 +266,7 @@ def runs(shots: tuple[Shot, ...] | list[Shot]) -> list[tuple[str, float, float]]
 def rhythm_problems(shots: tuple[Shot, ...] | list[Shot], cta: Cta | None = None, rhythm: Any = None) -> list[str]:
     """Violations of the rhythm: run length, speaker breath, shares, shortest shot, call-to-action window.
 
-    ``rhythm``: the project's ``reel_config.Rhythm`` (None = the canon). The ads of 02.12.2026 relax canon rules 2 and 3 there
+    ``rhythm``: the project's ``reel_config.Rhythm`` (None = the canon). Ad reels relax canon rules 2 and 3 there
     and add a floor on every shot instead.
     """
     max_run = MAX_RUN_S if rhythm is None else rhythm.max_run_s
@@ -284,7 +284,7 @@ def rhythm_problems(shots: tuple[Shot, ...] | list[Shot], cta: Cta | None = None
         if min_shot > 0 and s.type != geo.SHOT_SPEAKER and s.dur < min_shot - 0.05:
             problems.append(f"{s.type} shot {s.start:.2f}..{s.end:.2f} lasts {s.dur:.2f} s < {min_shot} s ({tag}): merge it into a neighbour")
     full_min = 0.0 if rhythm is None else getattr(rhythm, "full_visual_min_s", 0.0)
-    for s in list(shots)[1:]:        # ads pass 3 (Argon): a full-screen visual hiding the speaker for < 3 s reads as a jolt
+    for s in list(shots)[1:]:        # ads: a full-screen visual hiding the speaker for < 3 s reads as a jolt
         if full_min > 0 and s.type == geo.SHOT_VISUAL and s.dur < full_min - 0.05:
             problems.append(f"visual shot {s.start:.2f}..{s.end:.2f} hides the speaker {s.dur:.2f} s < {full_min} s ({tag}): "
                             "hold it longer or make it a split")

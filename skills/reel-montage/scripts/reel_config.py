@@ -53,8 +53,8 @@ class FitStyle:
 class Rhythm:
     """Montage rhythm of one reel. The defaults are the canon (rules 2 and 3); a project may relax them in ``reel_config.json``.
 
-    The ads of 02.12.2026 (owner: «слишком дёрганое… переделать анимацию, чтобы не было дёргано») put
-    smoothness above canon rules 2 and 3: longer shots, soft transitions to and from the full-screen speaker, calm scenes. That is
+    Ad reels put smoothness above canon rules 2 and 3: longer shots, soft transitions to and from the full-screen
+    speaker, calm scenes. That is
     an override per project (``"rhythm": {"profile": "ads-smooth", ...}``), never a change of the canon for other reels.
     """
 
@@ -70,11 +70,11 @@ class Rhythm:
     read_s_per_word: float = 0.25   # reading time of a text panel: words x this + read_base_s, at least read_min_s
     read_base_s: float = 0.6
     read_min_s: float = 1.5
-    anim_min_s: float = 0.0         # ads pass 3: a bar or slider fill inside a card lasts at least this long, ease-out (0 = recipe only)
-    full_visual_min_s: float = 0.0  # ads pass 3: a full-screen visual hides the speaker at least this long (0 = no limit)
+    anim_min_s: float = 0.0         # ads: a bar or slider fill inside a card lasts at least this long, ease-out (0 = recipe only)
+    full_visual_min_s: float = 0.0  # ads: a full-screen visual hides the speaker at least this long (0 = no limit)
 
     def read_time(self, text: str) -> float:
-        """Seconds a text needs to be read (owner's ads recipe: 0.25 s per word + 0.6 s, at least 1.5 s)."""
+        """Seconds a text needs to be read (recipe: 0.25 s per word + 0.6 s, at least 1.5 s)."""
         return max(self.read_min_s, len(text.split()) * self.read_s_per_word + self.read_base_s)
 
 
@@ -84,7 +84,7 @@ AVATAR_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 
 @dataclass(frozen=True)
 class Account:
-    """The owner's account as shown on the follow card: handle, optional display name, optional avatar file (absolute path).
+    """The author's account as shown on the follow card: handle, optional display name, optional avatar file (absolute path).
 
     Nothing else is allowed on purpose: follower and post counters are never shown (they would be invented or go stale).
     """
@@ -106,8 +106,8 @@ class ReelConfig:
     face_pad: int = 10          # pixels added around the detected face box for the hard rule
     face_margin: float = 0.0    # extra clear space demanded by the gate between caption and face
     track_smooth: int = 2       # median radius (samples) applied to the face track
-    account: Account | None = None   # owner's account for the follow card; None = the reel has no follow card
-    assets_dir: Path | None = None   # folder with the files the owner supplied for this reel (logos); None = no such folder
+    account: Account | None = None   # author's account for the follow card; None = the reel has no follow card
+    assets_dir: Path | None = None   # folder with the files the author supplied for this reel (logos); None = no such folder
     ui_kit: Path | None = None       # component library (html-components) whose components, tokens and fonts the hc_* scenes use
     rhythm: Rhythm = field(default_factory=Rhythm)   # canon rhythm unless the project overrides it (ads: smoothness over canon 2/3)
 
@@ -127,13 +127,13 @@ def _sub(cls: type, raw: dict[str, Any] | None) -> Any:
 
 
 def local_file(name: str, base: Path, suffixes: tuple[str, ...], what: str) -> Path:
-    """Resolve a file the owner supplied (relative to ``base``); refuse URLs, missing files and unexpected types.
+    """Resolve a file the author supplied (relative to ``base``); refuse URLs, missing files and unexpected types.
 
     Raises:
         ValueError: when ``name`` is a URL, leaves ``base`` (absolute path, ``..``, a link out), does not exist, or has a suffix outside ``suffixes``.
     """
     if re.match(r"^[a-z][a-z0-9+.-]*:|^//", name, flags=re.I):
-        raise ValueError(f"{what} {name!r} must be a local file of the owner, not a URL (nothing is downloaded)")
+        raise ValueError(f"{what} {name!r} must be a local file of the author, not a URL (nothing is downloaded)")
     # The documented contract (SKILL.md): a relative path without parent steps, whatever the resolved target is.
     if name.startswith(("/", "\\")) or PureWindowsPath(name).is_absolute() or ".." in re.split(r"[\\/]", name):
         raise ValueError(f"{what} {name!r} must be a relative path inside {base}: no absolute path and no parent step")

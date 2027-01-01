@@ -1,4 +1,4 @@
-"""Scene kinds built from the owner's component library (html-components), the ``hc_*`` kinds.
+"""Scene kinds built from the author's component library (html-components), the ``hc_*`` kinds.
 
 Each kind takes one component of the library: its stylesheet comes from the kit folder (``ui_kit.component_css``: scaled x2.2 for the
 1080 px frame, type floors 32/40 px, foreign classes renamed to ``x-<name>``), the markup below uses the component's own class
@@ -205,12 +205,12 @@ def hc_services(b: SB, d: dict[str, Any]) -> None:
             row_font = 54 if n <= 3 else 50   # the split rows were 46 px in a 140-190 px row: text lost in the row
 
     def row_px(text: str, has_logo: bool) -> int:
-        """Calm rows: a long word shrinks the row type instead of breaking inside the word («Прозрачнос-ть», reel 4 v2)."""
+        """Calm rows: a long word shrinks the row type instead of breaking inside the word («Прозрачнос-ть»)."""
         if not calm:
             return row_font
         room = lw - 150 - (80 if has_logo else 0)           # padding, number column, gap, logo
         longest = max((sum(0.7 if ch.isupper() else 0.58 for ch in w) for w in text.split()), default=1.0)
-        return min(row_font, max(34, int(room / longest)))  # capitals are wider: «CLAUDE.m-d» broke in reel 3 v3
+        return min(row_font, max(34, int(room / longest)))  # capitals are wider: «CLAUDE.m-d» would break
 
     def panel_font(text: str) -> int:
         """Calm panels: the large type shrinks for a long word so it stays inside the panel (10 letters fit the split panel)."""
@@ -230,7 +230,7 @@ def hc_services(b: SB, d: dict[str, Any]) -> None:
                  f'{_logos(it.get("logos"), min(72, row_h * 0.55))}{esc(it["text"])}</label>')
         if it.get("show_at") is not None:
             b.appear(rid, it["show_at"], y=30)
-    eyebrow = f'<span class="x-eyebrow" style="position:absolute;left:44px;top:40px">{esc(d.get("detail_label", "Что продаёте"))}</span>'
+    eyebrow = f'<span class="x-eyebrow" style="position:absolute;left:44px;top:40px">{esc(d.get("detail_label", "Подробнее"))}</span>'
     prev: str | None = None
     intro = d.get("intro")
     if intro:
@@ -251,8 +251,8 @@ def hc_services(b: SB, d: dict[str, Any]) -> None:
         with_panel = {k for j, k in enumerate(spoken_all) if j + offset in keep}
     else:
         with_panel = set(spoken_all)
-    # Switch in spoken order, not list order: with a later row named first (reel 3 of the ad, «задача» before «команда»)
-    # the list order hid the wrong panel and two panels were typed on top of each other.
+    # Switch in spoken order, not list order: with a later row named first, the list order would hide the wrong panel and
+    # type two panels on top of each other.
     spoken = sorted((k for k, it in enumerate(items) if it.get("at") is not None), key=lambda k: float(items[k]["at"]))
     for k in spoken:
         it = items[k]
@@ -701,28 +701,30 @@ HC_BUILDERS = {
 
 # one resolved example per kind (scene 10..14 s), used by the tests
 HC_EXAMPLES: dict[str, dict[str, Any]] = {
-    "hc_services": {"hook": True, "intro": {"text": "Услуги", "at": 10.0}, "items": [
-        {"text": "Реклама", "at": 10.5}, {"text": "Бухгалтерия", "at": 11.5, "show_at": 10.3}, {"text": "Финансы", "at": 12.6}]},
-    "hc_event": {"b1": {"text": "Эфир завтра", "link": "YouTube"}, "b2": {"tag": "ЭФИР", "text": "26 ноября", "at": 10.2},
-                 "wl": {"values": ["18:59", "19:00"], "count_at": 11.0, "count_end_at": 11.4, "label": "по Москве", "label_at": 11.6,
-                        "field": "YouTube", "button": "Прийти", "done": "Приду", "click_at": 12.6}},
-    "hc_links": {"_full": True, "b1": {"text": "Ссылки ниже"}, "b2": {"tag": "ЭФИР", "text": "завтра", "at": 10.6},
+    "hc_services": {"hook": True, "intro": {"text": "Папки", "at": 10.0}, "items": [
+        {"text": "Фото", "at": 10.5}, {"text": "Документы", "at": 11.5, "show_at": 10.3}, {"text": "Архивы", "at": 12.6}]},
+    "hc_event": {"b1": {"text": "Разбор завтра", "link": "YouTube"}, "b2": {"tag": "РАЗБОР", "text": "вечером", "at": 10.2},
+                 "wl": {"values": ["0:59", "1:00"], "count_at": 11.0, "count_end_at": 11.4, "label": "на таймере",
+                        "label_at": 11.6, "field": "YouTube", "button": "Прийти", "done": "Приду", "click_at": 12.6}},
+    "hc_links": {"_full": True, "b1": {"text": "Ссылки ниже"}, "b2": {"tag": "РАЗБОР", "text": "завтра", "at": 10.6},
                  "wl": {"label": "Пишите кодовое слово", "type_at": 11.5, "at": 11.0, "field": "Комментарий", "button": "Отправить"}},
-    "hc_cta": {"b2": {"tag": "ЭФИР", "text": "завтра"}, "strip_pulses": [{"at": 12.9}], "reminder": {
-        "word": "ЭФИР", "label": "Комментарий", "placeholder": "Кодовое слово", "send_label": "Отправить", "sent_label": "Готово",
-        "done_text": "Жду", "cps": 10, "at": 10.4, "type_at": 10.6, "send_at": 11.8}},
-    "hc_steps": {"_full": True, "steps": [{"t": "Расскажу", "at": 10.1}, {"t": "Агенты", "at": 11.2}, {"t": "Автоматизация", "at": 12.3}],
-                 "result": {"label": "Ваша работа", "wait": "вручную", "done": "сама", "at": 13.2}},
-    "hc_delta": {"eyebrow": "Эффективность", "tag": "с агентами", "counter": {"values": ["×1", "×5", "×10"], "at": 10.5, "end_at": 11.5},
-                 "text": "в десятки раз", "text_at": 10.1, "bar_end_at": 13.0},
-    "hc_growth": {"eyebrow": "С агентами", "title": "Команда", "mark": {"text": "растёт", "at": 10.4},
-                  "items": [{"text": "клиенты", "at": 11.2}, {"text": "больше", "at": 12.2}],
-                  "strip": [{"value": "=", "label": "команда"}, {"value": "↑", "label": "клиенты", "at": 13.0}]},
-    "hc_meter": {"_full": True, "eyebrow": "Проекты", "title": "Больше", "mark": {"text": "маржи", "at": 10.2},
-                 "meters": [{"label": "Клиенты", "text": "больше", "pct": 80, "at": 10.6}, {"label": "Маржа", "text": "больше", "pct": 90, "at": 11.4}]},
-    "hc_audience": {"cards": [{"av": "С", "h": "Специалист", "p": "услуги", "tag": "есть"},
-                              {"av": "Н", "h": "Начинающий", "p": "нет услуг", "p_at": 12.0, "tag": "вы", "hot_at": 10.6, "tag_at": 11.4}]},
-    "hc_hub": {"_full": True, "eyebrow": "Помогать", "center": "Специалист", "nodes": [
-        {"text": "Реклама", "x": 480, "y": 150, "at": 10.2}, {"text": "Вы + агенты", "x": 480, "y": 690, "hot": True, "at": 11.3}],
-        "chips": [{"text": "помогаете", "at": 12.0}, {"text": "людям", "at": 12.8}]},
+    "hc_cta": {"b2": {"tag": "РАЗБОР", "text": "завтра"}, "strip_pulses": [{"at": 12.9}], "reminder": {
+        "word": "ПОРЯДОК", "label": "Комментарий", "placeholder": "Кодовое слово", "send_label": "Отправить",
+        "sent_label": "Готово", "done_text": "Жду", "cps": 10, "at": 10.4, "type_at": 10.6, "send_at": 11.8}},
+    "hc_steps": {"_full": True, "steps": [{"t": "Покажу", "at": 10.1}, {"t": "Папки", "at": 11.2}, {"t": "Сортировка", "at": 12.3}],
+                 "result": {"label": "Ваши файлы", "wait": "в куче", "done": "на местах", "at": 13.2}},
+    "hc_delta": {"eyebrow": "Скорость", "tag": "с агентом", "counter": {"values": ["×1", "×5", "×10"], "at": 10.5, "end_at": 11.5},
+                 "text": "в разы быстрее", "text_at": 10.1, "bar_end_at": 13.0},
+    "hc_growth": {"eyebrow": "С агентом", "title": "Архив", "mark": {"text": "тает", "at": 10.4},
+                  "items": [{"text": "дубли", "at": 11.2}, {"text": "меньше", "at": 12.2}],
+                  "strip": [{"value": "=", "label": "папки"}, {"value": "↓", "label": "дубли", "at": 13.0}]},
+    "hc_meter": {"_full": True, "eyebrow": "Разбор", "title": "Больше", "mark": {"text": "места", "at": 10.2},
+                 "meters": [{"label": "Фото", "text": "по годам", "pct": 80, "at": 10.6},
+                            {"label": "Чеки", "text": "в архиве", "pct": 90, "at": 11.4}]},
+    "hc_audience": {"cards": [{"av": "Ф", "h": "Фотографии", "p": "по годам", "tag": "есть"},
+                              {"av": "Ч", "h": "Чеки и сканы", "p": "нет папки", "p_at": 12.0, "tag": "тут", "hot_at": 10.6,
+                               "tag_at": 11.4}]},
+    "hc_hub": {"_full": True, "eyebrow": "Разобрать", "center": "Загрузки", "nodes": [
+        {"text": "Фото", "x": 480, "y": 150, "at": 10.2}, {"text": "Вы + агент", "x": 480, "y": 690, "hot": True, "at": 11.3}],
+        "chips": [{"text": "по годам", "at": 12.0}, {"text": "по типам", "at": 12.8}]},
 }

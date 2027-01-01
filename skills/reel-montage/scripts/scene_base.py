@@ -72,7 +72,7 @@ _MISSPELLED = {"ко" + "мент": "«комментарий» is written with 
 def decor_problems(page: str) -> list[str]:
     """Decorative filler on the page: the old ``deco`` blocks are forbidden, and a ``data-decor`` name may belong to one scene only.
 
-    A scene's elements carry content of its phrase; loose blocks that repeat from scene to scene (QA-v3 #1) are what this catches.
+    A scene's elements carry content of its phrase; loose blocks that repeat from scene to scene are what this catches.
     """
     out: list[str] = []
     if re.search(r'data-deco(?!r)', page) or 'class="deco"' in page:
@@ -88,7 +88,7 @@ def decor_problems(page: str) -> list[str]:
 
 
 def spelling_problems(text: str) -> list[str]:
-    """Known misspellings in the on-screen text or the sources (the word «комментарий» written with one м, QA-v3 #3)."""
+    """Known misspellings in the on-screen text or the sources (the word «комментарий» written with one м)."""
     low = text.lower()
     return [f"misspelling «{bad}»: {why}" for bad, why in _MISSPELLED.items() if bad in low]
 
@@ -159,7 +159,7 @@ def scene_css(c: Colours) -> str:
 
 @dataclass(frozen=True)
 class SceneContext:
-    """What a scene may take from the reel config: the owner's account (follow card) and the folder of the owner's own files (logo tiles)."""
+    """What a scene may take from the reel config: the author's account (follow card) and the folder of the author's own files (logo tiles)."""
 
     account: Account | None = None
     assets_dir: Path | None = None
@@ -169,7 +169,7 @@ class SceneContext:
 
 @dataclass
 class Built:
-    """One finished scene: markup, GSAP lines, state times, and the owner's files it uses (source path, project-relative target)."""
+    """One finished scene: markup, GSAP lines, state times, and the author's files it uses (source path, project-relative target)."""
 
     html: str
     gsap: list[str]
@@ -195,7 +195,7 @@ class SB:
 
     @property
     def calm(self) -> bool:
-        """Ads recipe of 02.12.2026: no dark inversion, no flipping big numbers, text held until read.
+        """Ads recipe: no dark inversion, no flipping big numbers, text held until read.
 
         The hook scene keeps its look: the static hook card is drawn from its frames and covers it.
         """
@@ -229,7 +229,7 @@ class SB:
         self.states.extend(times)
 
     def asset(self, src: Path, folder: str, name: str) -> str:
-        """Register a file of the owner to be copied into the project; returns the project-relative URL used in the markup."""
+        """Register a file of the author to be copied into the project; returns the project-relative URL used in the markup."""
         dst = f"{folder}/{name}{src.suffix.lower()}"
         self.files.append((src, dst))
         return dst
@@ -261,7 +261,7 @@ class SB:
         """Spring pop: scale 0 -> 1 with overshoot (ticks, badges, stamps).
 
         Calm scenes (ads): a plain 0.3 s fade, no scale – a chip caught growing read as a half-size
-        frame (reel 5 v1, «в работе»).
+        frame.
         """
         if self.calm:
             self.tw(f'tl.fromTo("#{eid}", {{opacity:0}}, {{opacity:1, duration:.3, ease:"power1.inOut"}}, {num(t)});')     # hidden until t, as the pop

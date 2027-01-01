@@ -50,7 +50,7 @@ def test_real_run_and_refuses_a_second_speed_up(tmp_path: Path) -> None:
 
 
 def test_plan_seconds_are_divided_words_and_other_numbers_stay() -> None:
-    # reel 1 of the ads: «after: 41.0» of the unsped cut is past the end of the 32.5 s sped-up cut
+    # «after: 41.0» of the unsped cut is past the end of the 32.5 s sped-up cut
     plan = {"shots": [{"from": 0, "type": "split"}, {"from": {"word": "Поэтому", "after": 41.0}, "type": "split"}],
             "scenes": [{"shot": 1, "kind": "hc_meter", "meters": [{"pct": 18, "from": 70, "at": {"word": "a", "plus": 0.7}}],
                         "intro": {"text": "x", "at": 0.7, "cps": 14}, "items": [{"text": "y", "show_at": 1.4}]}],

@@ -39,7 +39,7 @@ LOGOS_DIR = SKILL / "assets" / "logos"
 RU_DIR = LOGOS_DIR / "ru"
 CACHE_DIR = LOGOS_DIR / "cache"
 
-THESVG_COMMIT = "926287a24607a7e814514e2b99dc6742551a3cf1"      # glincker/thesvg main of 2026-11-25
+THESVG_COMMIT = "926287a24607a7e814514e2b99dc6742551a3cf1"      # pinned glincker/thesvg commit
 THESVG_RAW = f"https://raw.githubusercontent.com/glincker/thesvg/{THESVG_COMMIT}"
 THESVG_INDEX_URL = f"{THESVG_RAW}/src/data/icons.json"
 SIMPLE_ICONS_VERSION = "16.36.0"

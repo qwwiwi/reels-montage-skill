@@ -1,826 +1,826 @@
 {
-  "note": "Plan of the live test reel (41.8 s cut, see examples/keep-test-reel.json), v4 after the second visual review (QA-v3): dark + orange by default, no decorative filler, large text, a held code word at the end. Every time is a word anchor of the cut; 'after'/'before' pick the right occurrence, 'plus' shifts in seconds.",
-  "shots": [
-    {
-      "from": 0,
-      "type": "split",
-      "note": "hook: calendar counter + terminal, speaker talks from frame 0"
-    },
-    {
-      "from": {
-        "word": "Каждый"
-      },
-      "type": "visual",
-      "note": "black screen with commands"
-    },
-    {
-      "from": {
-        "word": "И",
-        "after": 6.0,
-        "before": 7.0
-      },
-      "type": "speaker",
-      "note": "breath: «это не для меня»"
-    },
-    {
-      "from": {
-        "word": "Я",
-        "after": 8.0,
-        "before": 9.0
-      },
-      "type": "split",
-      "note": "not a programmer, sea of code"
-    },
-    {
-      "from": {
-        "word": "Оказалось"
-      },
-      "type": "visual",
-      "note": "terminal switch off"
-    },
-    {
-      "from": {
-        "word": "Есть"
-      },
-      "type": "split",
-      "note": "ordinary app: download, open, work"
-    },
-    {
-      "from": {
-        "word": "А",
-        "after": 17.0,
-        "before": 18.0
-      },
-      "type": "speaker",
-      "note": "breath: «команда, которой я боялся»"
-    },
-    {
-      "from": {
-        "word": "пишет"
-      },
-      "type": "split",
-      "note": "agent writes, you explain in words"
-    },
-    {
-      "from": {
-        "word": "И",
-        "after": 23.0,
-        "before": 24.0
-      },
-      "type": "visual",
-      "note": "press «Да»"
-    },
-    {
-      "from": {
-        "word": "Самое"
-      },
-      "type": "split",
-      "note": "CLAUDE.md and skills"
-    },
-    {
-      "from": {
-        "word": "организовать"
-      },
-      "type": "visual",
-      "note": "workspace tree"
-    },
-    {
-      "from": {
-        "word": "все",
-        "after": 30.0,
-        "before": 31.5
-      },
-      "type": "speaker",
-      "note": "breath: «всё это в гайде»"
-    },
-    {
-      "from": {
-        "word": "гайде"
-      },
-      "type": "split",
-      "note": "call to action: code word typed into a comment"
-    },
-    {
-      "from": {
-        "word": "пришлю"
-      },
-      "type": "visual",
-      "note": "call to action: the guide arrives in direct messages"
-    },
-    {
-      "from": {
-        "word": "выходные",
-        "after": 38.0
-      },
-      "type": "split",
-      "note": "result: ×10"
-    }
-  ],
-  "scenes": [
-    {
-      "shot": 0,
-      "kind": "hook",
-      "bg": "dark",
-      "calendar_title": "ОТЛОЖЕНО",
-      "bar_label": "3 месяца",
-      "counter": {
-        "at": 0,
-        "end_at": {
-          "word": "терминал",
-          "before": 4.0
-        },
-        "value": 90,
-        "start": 7,
-        "label": "дней"
-      },
-      "tiles": [
-        {
-          "text": "1 мес",
-          "at": {
-            "word": "три"
-          }
-        },
-        {
-          "text": "2 мес",
-          "at": {
-            "word": "месяца"
-          }
-        },
-        {
-          "text": "3 мес",
-          "at": {
-            "word": "откладывал"
-          }
-        }
-      ],
-      "term_title": "терминал",
-      "term_lines": [
-        {
-          "text": "~ % claude",
-          "cps": 16,
-          "at": {
-            "word": "Claude",
-            "after": 1.0,
-            "before": 2.0
-          }
-        },
-        {
-          "text": "Claude Code",
-          "cls": "out",
-          "cps": 40,
-          "at": {
-            "word": "Code",
-            "after": 1.0,
-            "before": 2.5,
-            "plus": 0.3
-          }
-        },
-        {
-          "text": "> ",
-          "cps": 16,
-          "at": {
-            "word": "потому"
-          }
-        }
-      ],
-      "stamp": {
-        "text": "БОЯЛСЯ",
-        "at": {
-          "word": "боялся",
-          "before": 3.0
-        }
-      },
-      "term_prefill": [
-        "~ % ls",
-        "notes  shop"
-      ]
-    },
-    {
-      "shot": 1,
-      "kind": "terminal",
-      "bg": "dark",
-      "title": "zsh — чёрный экран",
-      "lines": [
-        {
-          "text": "$ cd ~/shop",
-          "cps": 40,
-          "at": {
-            "word": "Каждый"
-          }
-        },
-        {
-          "text": "$ npm install",
-          "cps": 40,
-          "at": {
-            "word": "когда"
-          }
-        },
-        {
-          "text": "$ git status",
-          "cps": 40,
-          "at": {
-            "word": "читал"
-          }
-        },
-        {
-          "text": "$ docker compose up -d",
-          "cps": 45,
-          "at": {
-            "word": "там"
-          }
-        },
-        {
-          "text": "error: permission denied",
-          "cls": "err",
-          "cps": 70,
-          "at": {
-            "word": "экран"
-          }
-        }
-      ],
-      "counter_label": "команд",
-      "error_label": "ОШИБКА",
-      "status_label": "статус",
-      "ok_label": "ОК"
-    },
-    {
-      "shot": 3,
-      "kind": "code_sea",
-      "bg": "dark",
-      "profile_title": "ПРОФИЛЬ",
-      "profile_rows": [
-        {
-          "text": "Программист",
-          "cross_at": {
-            "word": "не",
-            "after": 8.5,
-            "before": 9.2
-          }
-        },
-        {
-          "text": "Читать код",
-          "cross_at": {
-            "word": "утонуть"
-          }
-        }
-      ],
-      "code_title": "app.js",
-      "lines_counter": {
-        "at": {
-          "word": "поэтому"
-        },
-        "end_at": {
-          "word": "кода",
-          "after": 11.0
-        },
-        "value": 48213,
-        "label": "строк кода"
-      },
-      "code_lines": [
-        "import { db } from './db'",
-        "const rows = await db.query()",
-        "function render(list) {",
-        "  for (const o of list) {",
-        "    if (!o.paid) continue",
-        "// fix later",
-        "export async function sync() {",
-        "  const res = await fetch(API)",
-        "  return data.items.map(parse)",
-        "const cache = new Map()",
-        "if (!cache.has(key)) load(key)",
-        "export default render"
-      ],
-      "no_label": "НЕ"
-    },
-    {
-      "shot": 4,
-      "kind": "toggle",
-      "bg": "accent",
-      "title": "НАСТРОЙКИ",
-      "heading": "Нужен ли терминал?",
-      "rows": [
-        {
-          "text": "Терминал",
-          "sub": "командная строка",
-          "start_on": true,
-          "at": {
-            "word": "терминал",
-            "after": 12.0
-          }
-        },
-        {
-          "text": "Команды",
-          "sub": "ввод вручную",
-          "start_on": true,
-          "at": {
-            "word": "терминал",
-            "after": 12.0,
-            "plus": 0.38
-          }
-        },
-        {
-          "text": "Чёрный экран",
-          "sub": "окно с текстом",
-          "start_on": true,
-          "at": {
-            "word": "терминал",
-            "after": 12.0,
-            "plus": 0.74
-          }
-        },
-        {
-          "text": "Приложение",
-          "sub": "обычное окно",
-          "start_on": false,
-          "at": {
-            "word": "не",
-            "after": 13.5,
-            "before": 14.2
-          }
-        }
-      ],
-      "stamp": {
-        "text": "НЕ НУЖЕН",
-        "at": {
-          "word": "нужен"
-        }
-      }
-    },
-    {
-      "shot": 5,
-      "kind": "app",
-      "bg": "light",
-      "install_title": "УСТАНОВКА",
-      "install_sub": "приложение",
-      "install_btn": "Скачать",
-      "download": {
-        "at": {
-          "word": "приложение",
-          "plus": 0.05
-        },
-        "dur": 0.9
-      },
-      "ticks": [
-        {
-          "text": "Скачал",
-          "at": {
-            "word": "скачал"
-          }
-        },
-        {
-          "text": "Открыл",
-          "at": {
-            "word": "открыл"
-          }
-        },
-        {
-          "text": "Работаешь",
-          "at": {
-            "word": "работаешь"
-          }
-        }
-      ],
-      "open_at": {
-        "word": "открыл"
-      },
-      "app_title": "Claude Code",
-      "welcome": "Что делаем?",
-      "prompt": {
-        "text": "Сделай лендинг",
-        "at": {
-          "word": "работаешь"
-        }
-      },
-      "reply": {
-        "text": "Готово, смотри превью",
-        "at": {
-          "word": "другим",
-          "plus": 0.2
-        }
-      },
-      "send_at": {
-        "word": "любым",
-        "plus": 0.12
-      }
-    },
-    {
-      "shot": 7,
-      "kind": "agent_chat",
-      "bg": "dark",
-      "term_title": "агент",
-      "term_tag": "АГЕНТ ПИШЕТ",
-      "term_lines": [
-        {
-          "text": "$ npx create-next-app shop",
-          "cps": 60,
-          "at": {
-            "word": "пишет"
-          }
-        },
-        {
-          "text": "+ index.html",
-          "cls": "ok",
-          "cps": 60,
-          "at": {
-            "word": "сам",
-            "after": 19.5,
-            "plus": 0.1
-          }
-        },
-        {
-          "text": "+ style.css",
-          "cls": "ok",
-          "cps": 60,
-          "at": {
-            "word": "агент",
-            "after": 20.0,
-            "plus": -0.1
-          }
-        },
-        {
-          "text": "ready: localhost:3000",
-          "cls": "ok",
-          "cps": 60,
-          "at": {
-            "word": "Ты",
-            "plus": -0.1
-          }
-        }
-      ],
-      "you": {
-        "text": "Сделай сайт для кофейни",
-        "at": {
-          "word": "слова"
-        }
-      },
-      "plan_title": "ПЛАН АГЕНТА",
-      "plan_at": {
-        "word": "показывает"
-      },
-      "plan": [
-        {
-          "text": "Страница меню",
-          "at": {
-            "word": "что",
-            "after": 22.5
-          }
-        },
-        {
-          "text": "Корзина",
-          "at": {
-            "word": "собираешь"
-          }
-        },
-        {
-          "text": "Оплата",
-          "at": {
-            "word": "собираешь",
-            "plus": 0.25
-          }
-        }
-      ],
-      "counter": {
-        "at": {
-          "word": "пишет"
-        },
-        "end_at": {
-          "word": "показывает"
-        },
-        "value": 240,
-        "label": "строк"
-      },
-      "input_placeholder": "Опиши, что нужно…"
-    },
-    {
-      "shot": 8,
-      "kind": "confirm",
-      "bg": "accent",
-      "title": "АГЕНТ",
-      "question": "Нашёл 3 файла. Применить?",
-      "files": [
-        {
-          "text": "index.html",
-          "at": {
-            "word": "И",
-            "after": 23.0,
-            "before": 24.0,
-            "plus": 0.1
-          }
-        },
-        {
-          "text": "cart.js",
-          "at": {
-            "word": "нажимаешь",
-            "plus": 0.05
-          }
-        },
-        {
-          "text": "style.css",
-          "at": {
-            "word": "нажимаешь",
-            "plus": 0.3
-          }
-        }
-      ],
-      "yes": "Да",
-      "no": "Нет",
-      "click": {
-        "at": {
-          "word": "да"
-        }
-      },
-      "preview_title": "localhost:3000",
-      "done_text": "Готово",
-      "preview_heading": "Кофейня",
-      "preview_line": "Сайт работает",
-      "preview_btn": "В корзину",
-      "done_at": {
-        "word": "и",
-        "after": 24.5,
-        "before": 24.9
-      },
-      "live_at": {
-        "word": "работать"
-      },
-      "cart_label": "Корзина",
-      "cart_at": {
-        "word": "можно",
-        "plus": 0.1
-      }
-    },
-    {
-      "shot": 9,
-      "kind": "files",
-      "bg": "light",
-      "list_title": "ПРОЕКТ",
-      "files": [
-        {
-          "text": "CLAUDE.md",
-          "at": {
-            "word": "claude",
-            "after": 26.0,
-            "before": 27.0
-          }
-        },
-        {
-          "text": "skills/",
-          "at": {
-            "word": "скиллах"
-          }
-        },
-        {
-          "text": "README.md"
-        },
-        {
-          "text": "src/"
-        },
-        {
-          "text": ".gitignore"
-        }
-      ],
-      "pv_title": "CLAUDE.md",
-      "claude_md": [
-        {
-          "text": "# Правила",
-          "at": {
-            "word": "claude",
-            "after": 26.0,
-            "before": 27.0
-          }
-        },
-        {
-          "text": "- по-русски",
-          "at": {
-            "word": "md",
-            "after": 26.5,
-            "plus": 0.32
-          }
-        },
-        {
-          "text": "- сначала план",
-          "at": {
-            "word": "разобраться",
-            "plus": 0.2
-          }
-        }
-      ],
-      "switch_at": {
-        "word": "скиллах"
-      },
-      "skills_title": "СКИЛЛЫ",
-      "skills": [
-        {
-          "text": "seo.md",
-          "at": {
-            "word": "скиллах",
-            "plus": 0.1
-          }
-        },
-        {
-          "text": "deploy.md",
-          "at": {
-            "word": "скиллах",
-            "plus": 0.3
-          }
-        },
-        {
-          "text": "review.md",
-          "at": {
-            "word": "скиллах",
-            "plus": 0.5
-          }
-        }
-      ]
-    },
-    {
-      "shot": 10,
-      "kind": "workspace",
-      "bg": "dark",
-      "title": "workspace",
-      "heading": "Рабочий workspace",
-      "entries": [
-        {
-          "text": "CLAUDE.md",
-          "sub": "правила",
-          "at": {
-            "word": "организовать",
-            "plus": 0.1
-          }
-        },
-        {
-          "text": "skills/",
-          "sub": "навыки",
-          "at": {
-            "word": "организовать",
-            "plus": 0.5
-          }
-        },
-        {
-          "text": "projects/",
-          "sub": "проекты",
-          "at": {
-            "word": "свой"
-          }
-        },
-        {
-          "text": "notes/",
-          "sub": "заметки",
-          "at": {
-            "word": "рабочий"
-          }
-        },
-        {
-          "text": "guide/",
-          "sub": "гайд",
-          "at": {
-            "word": "workspace"
-          }
-        }
-      ]
-    },
-    {
-      "shot": 12,
-      "kind": "cta_comment",
-      "bg": "dark",
-      "title": "КОММЕНТАРИИ",
-      "avatar": "Я",
-      "placeholder": "Добавьте комментарий…",
-      "word": "ВЫХОДНЫЕ",
-      "posted_meta": "вы · только что",
-      "type_at": {
-        "word": "выходные",
-        "before": 36.0
-      },
-      "cps": 14,
-      "send_at": {
-        "word": "комментарии",
-        "plus": 0.15
-      },
-      "status": "кодовое слово → гайд в личные сообщения",
-      "bar_at": {
-        "word": "комментарии",
-        "plus": 0.3
-      },
-      "bar_dur": 0.5
-    },
-    {
-      "shot": 13,
-      "kind": "dm",
-      "bg": "accent",
-      "inbox_title": "ЛИЧНЫЕ СООБЩЕНИЯ",
-      "new": {
-        "avatar": "Г",
-        "name": "Гайд",
-        "text": "Claude Code за одни выходные",
-        "badge": "1",
-        "at": {
-          "word": "пришлю"
-        }
-      },
-      "guide_title": "Гайд.pdf",
-      "guide_kicker": "ГАЙД",
-      "guide_heading": "Claude Code за одни выходные",
-      "guide_at": {
-        "word": "тебе",
-        "after": 35.0,
-        "before": 35.5
-      },
-      "checks": [
-        {
-          "text": "Claude Code",
-          "at": {
-            "word": "разобраться",
-            "after": 36.0,
-            "plus": 0.15
-          }
-        },
-        {
-          "text": "CLAUDE.md",
-          "at": {
-            "word": "буквально"
-          }
-        },
-        {
-          "text": "скиллы",
-          "at": {
-            "word": "за",
-            "after": 37.0
-          }
-        },
-        {
-          "text": "workspace",
-          "at": {
-            "word": "одни"
-          }
-        }
-      ],
-      "guide_tag": "PDF",
-      "list_heading": "Внутри гайда",
-      "flip_at": {
-        "word": "как",
-        "after": 35.5,
-        "plus": -0.1
-      }
-    },
-    {
-      "shot": 14,
-      "kind": "x10",
-      "bg": "dark",
-      "title": "ЭФФЕКТИВНОСТЬ",
-      "counter": {
-        "at": {
-          "word": "настроить",
-          "after": 39.0
-        },
-        "end_at": {
-          "word": "раз",
-          "after": 40.0
-        }
-      },
-      "reminder": {
-        "word": "ВЫХОДНЫЕ",
-        "avatar": "Я",
-        "label": "Комментарий",
-        "placeholder": "Добавьте комментарий…",
-        "send_label": "Отправить",
-    "sent_label": "Отправлено",
-        "done_text": "ГАЙД В ЛС",
-        "cps": 10,
-        "at": {
-          "word": "выходные",
-          "after": 38.0
-        },
-        "type_at": {
-          "word": "выходные",
-          "after": 38.0,
-          "plus": 0.1
-        },
-        "send_at": {
-          "word": "Code",
-          "after": 38.5,
-          "plus": 0.45
-        }
-      }
-    }
-  ],
-  "cta": {
-    "from": {
-      "word": "гайде"
-    },
-    "to": {
-      "word": "выходные",
-      "after": 38.0
-    },
-    "word": "ВЫХОДНЫЕ",
-    "word_anchor": {
-      "word": "выходные",
-      "after": 33.0
-    }
+ "note": "Plan of the invented example reel (42 s cut, see examples/keep-test-reel.json): dark + orange by default, no decorative filler, large text, a held code word at the end. Every time is a word anchor of the cut; 'after'/'before' pick the right occurrence, 'plus' shifts in seconds.",
+ "shots": [
+  {
+   "from": 0,
+   "type": "split",
+   "note": "hook: calendar counter + terminal, speaker talks from frame 0"
   },
-  "accent_words": [
-    "claude",
-    "code",
-    "выходные"
-  ],
-  "repeats_ok": []
+  {
+   "from": {
+    "word": "Загрузки"
+   },
+   "type": "visual",
+   "note": "black screen with commands"
+  },
+  {
+   "from": {
+    "word": "И",
+    "after": 6.0,
+    "before": 7.0
+   },
+   "type": "speaker",
+   "note": "breath: «руками это не разобрать»"
+  },
+  {
+   "from": {
+    "word": "Сам",
+    "after": 8.0,
+    "before": 9.0
+   },
+   "type": "split",
+   "note": "not an admin, sea of code"
+  },
+  {
+   "from": {
+    "word": "Выяснилось"
+   },
+   "type": "visual",
+   "note": "coding switch off"
+  },
+  {
+   "from": {
+    "word": "Берёшь"
+   },
+   "type": "split",
+   "note": "ordinary app: point at a folder, ask, wait"
+  },
+  {
+   "from": {
+    "word": "А",
+    "after": 17.0,
+    "before": 18.0
+   },
+   "type": "speaker",
+   "note": "breath: «всю скучную рутину»"
+  },
+  {
+   "from": {
+    "word": "делает"
+   },
+   "type": "split",
+   "note": "agent works, you explain in words"
+  },
+  {
+   "from": {
+    "word": "И",
+    "after": 23.0,
+    "before": 24.0
+   },
+   "type": "visual",
+   "note": "press «Да»"
+  },
+  {
+   "from": {
+    "word": "Дальше"
+   },
+   "type": "split",
+   "note": "CLAUDE.md and skills"
+  },
+  {
+   "from": {
+    "word": "продумать"
+   },
+   "type": "visual",
+   "note": "workspace tree"
+  },
+  {
+   "from": {
+    "word": "подробные"
+   },
+   "type": "speaker",
+   "note": "breath: «подробные шаги»"
+  },
+  {
+   "from": {
+    "word": "памятке"
+   },
+   "type": "split",
+   "note": "call to action: code word typed into a comment"
+  },
+  {
+   "from": {
+    "word": "скину"
+   },
+   "type": "visual",
+   "note": "call to action: the memo arrives in direct messages"
+  },
+  {
+   "from": {
+    "word": "порядок",
+    "after": 38.0
+   },
+   "type": "split",
+   "note": "result: ×10"
+  }
+ ],
+ "scenes": [
+  {
+   "shot": 0,
+   "kind": "hook",
+   "bg": "dark",
+   "calendar_title": "ОТЛОЖЕНО",
+   "bar_label": "целый год",
+   "counter": {
+    "at": 0,
+    "end_at": {
+     "word": "хлам",
+     "before": 4.0
+    },
+    "value": 365,
+    "start": 30,
+    "label": "дней"
+   },
+   "tiles": [
+    {
+     "text": "1 кв",
+     "at": {
+      "word": "целый"
+     }
+    },
+    {
+     "text": "2 кв",
+     "at": {
+      "word": "год"
+     }
+    },
+    {
+     "text": "3 кв",
+     "at": {
+      "word": "копил"
+     }
+    }
+   ],
+   "term_title": "терминал",
+   "term_lines": [
+    {
+     "text": "~ % claude",
+     "cps": 16,
+     "at": {
+      "word": "Claude",
+      "after": 1.0,
+      "before": 2.5
+     }
+    },
+    {
+     "text": "Claude Code",
+     "cls": "out",
+     "cps": 40,
+     "at": {
+      "word": "Code",
+      "after": 1.0,
+      "before": 3.0,
+      "plus": 0.25
+     }
+    },
+    {
+     "text": "> ",
+     "cps": 16,
+     "at": {
+      "word": "и",
+      "after": 2.0,
+      "before": 3.5
+     }
+    }
+   ],
+   "stamp": {
+    "text": "ХВАТИТ",
+    "at": {
+     "word": "выдохнул",
+     "before": 4.0
+    }
+   },
+   "term_prefill": [
+    "~ % ls",
+    "docs  tmp"
+   ]
+  },
+  {
+   "shot": 1,
+   "kind": "terminal",
+   "bg": "dark",
+   "title": "zsh — загрузки",
+   "lines": [
+    {
+     "text": "$ cd ~/Downloads",
+     "cps": 40,
+     "at": {
+      "word": "Загрузки"
+     }
+    },
+    {
+     "text": "$ ls",
+     "cps": 40,
+     "at": {
+      "word": "жутко"
+     }
+    },
+    {
+     "text": "$ du -sh .",
+     "cps": 40,
+     "at": {
+      "word": "тысяча"
+     }
+    },
+    {
+     "text": "$ find . -name '*(1)*'",
+     "cps": 45,
+     "at": {
+      "word": "копии"
+     }
+    },
+    {
+     "text": "error: too many files",
+     "cls": "err",
+     "cps": 70,
+     "at": {
+      "word": "скриншоты"
+     }
+    }
+   ],
+   "counter_label": "команд",
+   "error_label": "ОШИБКА",
+   "status_label": "статус",
+   "ok_label": "ОК"
+  },
+  {
+   "shot": 3,
+   "kind": "code_sea",
+   "bg": "dark",
+   "profile_title": "ПРОФИЛЬ",
+   "profile_rows": [
+    {
+     "text": "Админ",
+     "cross_at": {
+      "word": "не",
+      "after": 8.5,
+      "before": 9.2
+     }
+    },
+    {
+     "text": "Писать скрипты",
+     "cross_at": {
+      "word": "писать"
+     }
+    }
+   ],
+   "code_title": "sort.py",
+   "lines_counter": {
+    "at": {
+     "word": "поэтому"
+    },
+    "end_at": {
+     "word": "грузом",
+     "after": 11.0
+    },
+    "value": 12840,
+    "label": "строк кода"
+   },
+   "code_lines": [
+    "import shutil",
+    "from pathlib import Path",
+    "def by_year(path):",
+    "  stamp = path.stat()",
+    "  return stamp.st_mtime",
+    "for f in src.iterdir():",
+    "  if f.suffix == '.jpg':",
+    "    shutil.move(f, photos)",
+    "# sort the rest later",
+    "seen: set[str] = set()",
+    "if digest in seen: drop(f)",
+    "print(len(seen))"
+   ],
+   "no_label": "НЕ"
+  },
+  {
+   "shot": 4,
+   "kind": "toggle",
+   "bg": "accent",
+   "title": "НАСТРОЙКИ",
+   "heading": "Нужно ли кодить?",
+   "rows": [
+    {
+     "text": "Код",
+     "sub": "писать самому",
+     "start_on": true,
+     "at": {
+      "word": "кодить",
+      "after": 12.0
+     }
+    },
+    {
+     "text": "Скрипты",
+     "sub": "запуск вручную",
+     "start_on": true,
+     "at": {
+      "word": "кодить",
+      "after": 12.0,
+      "plus": 0.38
+     }
+    },
+    {
+     "text": "Шаблоны",
+     "sub": "поиск по маске",
+     "start_on": true,
+     "at": {
+      "word": "кодить",
+      "after": 12.0,
+      "plus": 0.74
+     }
+    },
+    {
+     "text": "Просьба",
+     "sub": "своими словами",
+     "start_on": false,
+     "at": {
+      "word": "не",
+      "after": 13.0,
+      "before": 14.2
+     }
+    }
+   ],
+   "stamp": {
+    "text": "НЕ НАДО",
+    "at": {
+     "word": "придется"
+    }
+   }
+  },
+  {
+   "shot": 5,
+   "kind": "app",
+   "bg": "light",
+   "install_title": "УСТАНОВКА",
+   "install_sub": "приложение",
+   "install_btn": "Скачать",
+   "download": {
+    "at": {
+     "word": "приложение",
+     "plus": 0.05
+    },
+    "dur": 0.9
+   },
+   "ticks": [
+    {
+     "text": "Папка",
+     "at": {
+      "word": "указал"
+     }
+    },
+    {
+     "text": "Просьба",
+     "at": {
+      "word": "папку"
+     }
+    },
+    {
+     "text": "Жду",
+     "at": {
+      "word": "написал"
+     }
+    }
+   ],
+   "open_at": {
+    "word": "папку"
+   },
+   "app_title": "Claude Code",
+   "welcome": "Что делаем?",
+   "prompt": {
+    "text": "Разбери файлы",
+    "at": {
+     "word": "написал"
+    }
+   },
+   "reply": {
+    "text": "Готово, смотри папки",
+    "at": {
+     "word": "чай",
+     "plus": 0.2
+    }
+   },
+   "send_at": {
+    "word": "спокойно",
+    "plus": 0.12
+   }
+  },
+  {
+   "shot": 7,
+   "kind": "agent_chat",
+   "bg": "dark",
+   "term_title": "агент",
+   "term_tag": "АГЕНТ РАБОТАЕТ",
+   "term_lines": [
+    {
+     "text": "$ ls ~/Downloads",
+     "cps": 60,
+     "at": {
+      "word": "делает"
+     }
+    },
+    {
+     "text": "+ photos/",
+     "cls": "ok",
+     "cps": 60,
+     "at": {
+      "word": "сам",
+      "after": 19.5,
+      "plus": 0.1
+     }
+    },
+    {
+     "text": "+ docs/",
+     "cls": "ok",
+     "cps": 60,
+     "at": {
+      "word": "агент",
+      "after": 20.0,
+      "plus": -0.1
+     }
+    },
+    {
+     "text": "ready: 3 folders",
+     "cls": "ok",
+     "cps": 60,
+     "at": {
+      "word": "Ты",
+      "plus": -0.1
+     }
+    }
+   ],
+   "you": {
+    "text": "Разложи файлы по годам",
+    "at": {
+     "word": "фразами"
+    }
+   },
+   "plan_title": "ПЛАН АГЕНТА",
+   "plan_at": {
+    "word": "предлагает"
+   },
+   "plan": [
+    {
+     "text": "Фото",
+     "at": {
+      "word": "как",
+      "after": 22.0
+     }
+    },
+    {
+     "text": "Дубли",
+     "at": {
+      "word": "разложить"
+     }
+    },
+    {
+     "text": "Чеки",
+     "at": {
+      "word": "разложить",
+      "plus": 0.25
+     }
+    }
+   ],
+   "counter": {
+    "at": {
+     "word": "делает"
+    },
+    "end_at": {
+     "word": "предлагает"
+    },
+    "value": 240,
+    "label": "файлов"
+   },
+   "input_placeholder": "Опиши, что нужно…"
+  },
+  {
+   "shot": 8,
+   "kind": "confirm",
+   "bg": "accent",
+   "title": "АГЕНТ",
+   "question": "Нашёл 3 дубля. Убрать?",
+   "files": [
+    {
+     "text": "IMG (1).jpg",
+     "at": {
+      "word": "И",
+      "after": 23.0,
+      "before": 24.0,
+      "plus": 0.1
+     }
+    },
+    {
+     "text": "scan (2).pdf",
+     "at": {
+      "word": "отвечаешь",
+      "plus": 0.05
+     }
+    },
+    {
+     "text": "old.zip",
+     "at": {
+      "word": "отвечаешь",
+      "plus": 0.3
+     }
+    }
+   ],
+   "yes": "Да",
+   "no": "Нет",
+   "click": {
+    "at": {
+     "word": "да"
+    }
+   },
+   "preview_title": "Downloads",
+   "done_text": "Готово",
+   "preview_heading": "Порядок",
+   "preview_line": "Всё по папкам",
+   "preview_btn": "Открыть",
+   "done_at": {
+    "word": "и",
+    "after": 24.5,
+    "before": 24.9
+   },
+   "live_at": {
+    "word": "раскладывается"
+   },
+   "cart_label": "Папки",
+   "cart_at": {
+    "word": "само",
+    "plus": 0.1
+   }
+  },
+  {
+   "shot": 9,
+   "kind": "files",
+   "bg": "light",
+   "list_title": "ПРОЕКТ",
+   "files": [
+    {
+     "text": "CLAUDE.md",
+     "at": {
+      "word": "claude",
+      "after": 26.0,
+      "before": 28.0
+     }
+    },
+    {
+     "text": "skills/",
+     "at": {
+      "word": "скиллы"
+     }
+    },
+    {
+     "text": "README.md"
+    },
+    {
+     "text": "src/"
+    },
+    {
+     "text": ".gitignore"
+    }
+   ],
+   "pv_title": "CLAUDE.md",
+   "claude_md": [
+    {
+     "text": "# Правила",
+     "at": {
+      "word": "claude",
+      "after": 26.0,
+      "before": 28.0
+     }
+    },
+    {
+     "text": "- по-русски",
+     "at": {
+      "word": "md",
+      "after": 26.5,
+      "plus": 0.32
+     }
+    },
+    {
+     "text": "- сначала план",
+     "at": {
+      "word": "подключить",
+      "plus": 0.2
+     }
+    }
+   ],
+   "switch_at": {
+    "word": "скиллы"
+   },
+   "skills_title": "СКИЛЛЫ",
+   "skills": [
+    {
+     "text": "sort.md",
+     "at": {
+      "word": "скиллы",
+      "plus": 0.05
+     }
+    },
+    {
+     "text": "dedupe.md",
+     "at": {
+      "word": "скиллы",
+      "plus": 0.2
+     }
+    },
+    {
+     "text": "rename.md",
+     "at": {
+      "word": "скиллы",
+      "plus": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "shot": 10,
+   "kind": "workspace",
+   "bg": "dark",
+   "title": "workspace",
+   "heading": "Структура папок",
+   "entries": [
+    {
+     "text": "CLAUDE.md",
+     "sub": "правила",
+     "at": {
+      "word": "продумать",
+      "plus": 0.1
+     }
+    },
+    {
+     "text": "skills/",
+     "sub": "навыки",
+     "at": {
+      "word": "продумать",
+      "plus": 0.5
+     }
+    },
+    {
+     "text": "photos/",
+     "sub": "фото",
+     "at": {
+      "word": "общую"
+     }
+    },
+    {
+     "text": "docs/",
+     "sub": "документы",
+     "at": {
+      "word": "структуру"
+     }
+    },
+    {
+     "text": "archive/",
+     "sub": "архив",
+     "at": {
+      "word": "папок"
+     }
+    }
+   ]
+  },
+  {
+   "shot": 12,
+   "kind": "cta_comment",
+   "bg": "dark",
+   "title": "КОММЕНТАРИИ",
+   "avatar": "Я",
+   "placeholder": "Добавьте комментарий…",
+   "word": "ПОРЯДОК",
+   "posted_meta": "вы · только что",
+   "type_at": {
+    "word": "порядок",
+    "before": 36.0
+   },
+   "cps": 14,
+   "send_at": {
+    "word": "комментарии",
+    "plus": 0.15
+   },
+   "status": "кодовое слово → памятка в личные сообщения",
+   "bar_at": {
+    "word": "комментарии",
+    "plus": 0.3
+   },
+   "bar_dur": 0.5
+  },
+  {
+   "shot": 13,
+   "kind": "dm",
+   "bg": "accent",
+   "inbox_title": "ЛИЧНЫЕ СООБЩЕНИЯ",
+   "new": {
+    "avatar": "П",
+    "name": "Памятка",
+    "text": "Порядок в файлах за вечер",
+    "badge": "1",
+    "at": {
+     "word": "скину"
+    }
+   },
+   "guide_title": "Памятка.pdf",
+   "guide_kicker": "ПАМЯТКА",
+   "guide_heading": "Порядок в файлах за вечер",
+   "guide_at": {
+    "word": "тебе",
+    "after": 35.0,
+    "before": 36.0
+   },
+   "checks": [
+    {
+     "text": "Загрузки",
+     "at": {
+      "word": "за",
+      "after": 36.0,
+      "plus": 0.15
+     }
+    },
+    {
+     "text": "CLAUDE.md",
+     "at": {
+      "word": "шагом"
+     }
+    },
+    {
+     "text": "скиллы",
+     "at": {
+      "word": "навести",
+      "after": 37.0
+     }
+    },
+    {
+     "text": "структура",
+     "at": {
+      "word": "такой"
+     }
+    }
+   ],
+   "guide_tag": "PDF",
+   "list_heading": "Внутри памятки",
+   "flip_at": {
+    "word": "как",
+    "after": 35.5,
+    "plus": -0.1
+   }
+  },
+  {
+   "shot": 14,
+   "kind": "x10",
+   "bg": "dark",
+   "title": "СКОРОСТЬ",
+   "counter": {
+    "at": {
+     "word": "чтобы",
+     "after": 39.0
+    },
+    "end_at": {
+     "word": "раз",
+     "after": 40.0
+    }
+   },
+   "reminder": {
+    "word": "ПОРЯДОК",
+    "avatar": "Я",
+    "label": "Комментарий",
+    "placeholder": "Добавьте комментарий…",
+    "send_label": "Отправить",
+    "sent_label": "Отправлено",
+    "done_text": "ПАМЯТКА В ЛС",
+    "cps": 10,
+    "at": {
+     "word": "порядок",
+     "after": 38.0
+    },
+    "type_at": {
+     "word": "порядок",
+     "after": 38.0,
+     "plus": 0.1
+    },
+    "send_at": {
+     "word": "Code",
+     "after": 38.5,
+     "plus": 0.45
+    }
+   }
+  }
+ ],
+ "cta": {
+  "from": {
+   "word": "памятке"
+  },
+  "to": {
+   "word": "порядок",
+   "after": 38.0
+  },
+  "word": "ПОРЯДОК",
+  "word_anchor": {
+   "word": "порядок",
+   "after": 33.0
+  }
+ },
+ "accent_words": [
+  "claude",
+  "code",
+  "порядок"
+ ],
+ "repeats_ok": []
 }

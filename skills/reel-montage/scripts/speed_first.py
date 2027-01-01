@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Speed up the frozen cut BEFORE the graphics (owner 02.12.2026).
+"""Speed up the frozen cut BEFORE the graphics.
 
 «нужно ускорять обычное видео после вырезки, а уже потом на ускоренное делать анимационный монтаж – тогда не будет
 дёргано». The order of a reel is now: cut (jump cuts done, no graphics) -> x1.4 -> graphics, captions and the hook built
@@ -15,7 +15,7 @@ The script writes:
 Run ``measure_head.py`` on the sped-up cut afterwards (head times follow the new timeline). Plan anchors are words,
 but their windows and offsets are seconds (``after``, ``before``, ``plus``, a numeric ``at`` / ``show_at``, a numeric
 shot ``from`` / ``to``): ``--plan`` re-times those too, otherwise an ``after: 37.0`` written for the unsped cut points
-past the end of the sped-up one (rebuild of the ads, 02.12.2026).
+past the end of the sped-up one.
 
 Usage:
     python3 speed_first.py --cut cut.mp4 --words words.json --out-cut cut-x1.4.mp4 --out-words words-x1.4.json \
@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 LOG = logging.getLogger("speed_first")
-FACTOR = 1.4  # owner standard since 02.12.2026
+FACTOR = 1.4  # the standard speed of a reel
 FPS = 30
 AUDIO_RATE = 48000
 

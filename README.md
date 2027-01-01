@@ -1,7 +1,7 @@
 # reels-montage-skill
 
-Скилл для Claude Code и Codex, который монтирует вертикальные рилсы «говорящая голова» (1080×1920, русская речь). Это не
-приложение: агент сам запускает скрипты по инструкции из `SKILL.md`.
+Три скилла для Claude Code и Codex про вертикальный контент (1080×1920, русская речь): обычный монтаж, анимированные
+рекламные рилсы и сторис. Это не приложение: агент сам запускает скрипты по инструкции из `SKILL.md`.
 
 ## Место в системе
 
@@ -15,7 +15,54 @@
 
 Вся схема и список репозиториев: [карта системы](https://github.com/qwwiwi/content-strategy/blob/main/SYSTEM.md).
 
-## Что делает
+## Какой скилл брать
+
+| Когда | Скилл | Что получите |
+|---|---|---|
+| Вы записали себя на телефон, нужен рилс или сторис. **Начинайте отсюда** | [`minimal-montage`](skills/minimal-montage/SKILL.md) | начало с первого слова, лёгкий заголовок над головой, белые субтитры, ваш звук |
+| Нужен рекламный рилс с анимацией | [`reel-montage`](skills/reel-montage/SKILL.md) | вырезанные дубли, ускорение, макеты интерфейсов, хук и призыв, проверки по кадрам |
+| Нужна серия сторис | [`stories`](skills/stories/SKILL.md) | тексты по кадрам, оформление средствами самого Instagram, плашки на фото, субтитры для кружка |
+
+Ни один скилл ничего не публикует.
+
+## Сначала посмотрите пример
+
+Скрипт сам делает тестовый клип и монтирует его – свою запись снимать ещё не нужно, ключи не нужны.
+
+Команды ниже рассчитаны на macOS. Сначала поставьте [Homebrew](https://brew.sh) (вместе с ним появится и `git`), затем
+`ffmpeg` и Python 3.12 – тот `python3`, что уже есть в macOS, слишком старый.
+
+```bash
+brew install ffmpeg python@3.12
+git clone https://github.com/qwwiwi/reels-montage-skill.git
+cd reels-montage-skill
+python3.12 -m venv .venv
+.venv/bin/python -m pip install pillow
+bash skills/minimal-montage/examples/demo.sh
+```
+
+Результат: `out/demo/demo-montage.mp4`, 1080×1920, заголовок и субтитры поверх тестовой картинки.
+
+## Обычный монтаж (`minimal-montage`)
+
+Наш самый частый стиль. Нужны `ffmpeg`, Python 3.10+ (мы ставим 3.12) и один раз установить пакеты – в ту же папку `.venv`,
+что и для примера:
+
+```bash
+.venv/bin/python -m pip install -r skills/minimal-montage/requirements.txt
+```
+
+Дальше – одна команда на ролик:
+
+```bash
+.venv/bin/python skills/minimal-montage/scripts/montage.py --input raw.mov --out story.mp4 --title 'Ваш заголовок'
+```
+
+Речь распознаётся на вашем компьютере, ключ не нужен. Модель скачается при первом запуске; на слабом компьютере добавьте
+`--model small`. Логотип под заголовком – `--logo путь/к/файлу.png=Название`. Все настройки – в
+[`SKILL.md`](skills/minimal-montage/SKILL.md).
+
+## Анимированный рилс (`reel-montage`)
 
 Из одного сырого дубля агент собирает готовый рилс:
 
@@ -27,26 +74,31 @@
    повторы, синхронность; контактные листы кадров.
 5. **Ревью Argon (по желанию)** – после каждого шага видеомодель через OpenRouter смотрит кадры и пишет список правок с таймкодами.
 
-Для рекламных рилсов – отдельный утверждённый канон: плавная анимация, субтитры фразами, без дат, громкость -14 LUFS.
+Для рекламных рилсов – отдельный канон: плавная анимация, субтитры фразами, без дат, громкость -14 LUFS.
 Публикацию скилл не делает.
 
-## Что нужно
+### Что нужно для `reel-montage`
 
 - **Python 3.12** и `ffmpeg` (с `ffprobe`).
-- **Node.js 20+** и CLI HyperFrames: `npm install -g hyperframes@0.9`, затем `hyperframes doctor` (нужен Google Chrome; если он
-  стоит не в стандартном месте – переменная `CHROME_PATH`).
+- **Node.js 20+**, CLI HyperFrames и Google Chrome (если Chrome стоит не в стандартном месте – переменная `CHROME_PATH`).
 - Распознавание речи идёт локально (faster-whisper), модель скачается один раз.
 
-Установка зависимостей (из папки скилла):
+Установка, из папки репозитория. Часть в скобках выполняется в папке скилла и возвращает вас обратно:
 
 ```bash
-cd skills/reel-montage
-uv venv --python 3.12 .venv            # или python3.12 -m venv .venv
-uv pip install --python .venv/bin/python -r requirements.txt
-npm install                             # шрифты и GSAP локально – рендер идёт без сети
+brew install ffmpeg python@3.12 node
+brew install --cask google-chrome        # пропустите, если Chrome уже установлен
+(
+  cd skills/reel-montage
+  python3.12 -m venv .venv
+  .venv/bin/python -m pip install -r requirements.txt
+  npm install                            # шрифты и GSAP локально – рендер идёт без сети
+)
+npm install -g hyperframes@0.9
+hyperframes doctor
 ```
 
-### Ключи (необязательно)
+#### Ключи (необязательно)
 
 Ключи нужны только для ревью Argon. Задаются переменными окружения, в файлы репозитория их не кладите:
 
@@ -58,32 +110,43 @@ npm install                             # шрифты и GSAP локально 
 
 Без ключа всё остальное работает, ревью агент делает сам по тем же чек-листам.
 
+## Сторис (`stories`)
+
+Правила серии, 7 шаблонов и шаги в редакторе Instagram – в [`SKILL.md`](skills/stories/SKILL.md). Два помощника: плашки на
+фото и субтитры вокруг круглого видео. Нужны `ffmpeg` и пакеты в той же `.venv`.
+
+```bash
+.venv/bin/python -m pip install -r skills/stories/requirements.txt
+.venv/bin/python skills/stories/scripts/plates.py --spec skills/stories/examples/frames.json --out out/stories
+```
+
+Команда соберёт три кадра с образцами текста в `out/stories/`.
+
 ## Установка
+
+Скопируйте (или подключите ссылкой) нужные папки из `skills/` в личные скиллы. Из папки репозитория:
 
 ### Claude Code
 
-Скопируйте (или подключите ссылкой) папку скилла в личные скиллы:
-
 ```bash
-git clone https://github.com/qwwiwi/reels-montage-skill.git
 mkdir -p ~/.claude/skills
-ln -s "$PWD/reels-montage-skill/skills/reel-montage" ~/.claude/skills/reel-montage
+for s in minimal-montage reel-montage stories; do ln -sfn "$PWD/skills/$s" ~/.claude/skills/"$s"; done
 ```
 
-Для одного проекта – в `.claude/skills/reel-montage` внутри проекта. После этого достаточно написать «собери рилс из
-`source.mp4`» – скилл подключится сам.
+Для одного проекта – в `.claude/skills/` внутри проекта. После этого достаточно написать «смонтируй `raw.mov`, заголовок …»,
+«собери рекламный рилс» или «сделай серию сторис» – нужный скилл подключится сам.
 
 ### Codex
 
-Вариант 1 – как скилл:
+Вариант 1 – как скиллы:
 
 ```bash
 mkdir -p ~/.codex/skills
-ln -s "$PWD/reels-montage-skill/skills/reel-montage" ~/.codex/skills/reel-montage
+for s in minimal-montage reel-montage stories; do ln -sfn "$PWD/skills/$s" ~/.codex/skills/"$s"; done
 ```
 
-Вариант 2 – через `AGENTS.md`: откройте Codex в папке репозитория (или скопируйте `AGENTS.md` в свой проект и поправьте путь до
-скилла). Codex прочитает `AGENTS.md` и будет работать по `skills/reel-montage/SKILL.md`.
+Вариант 2 – через `AGENTS.md`: откройте Codex в папке репозитория (или скопируйте `AGENTS.md` в свой проект и поправьте пути
+до скиллов).
 
 ## Модель
 
@@ -92,8 +155,10 @@ ln -s "$PWD/reels-montage-skill/skills/reel-montage" ~/.codex/skills/reel-montag
 
 ## Проверка
 
+Тестам нужно окружение `reel-montage` (раздел выше: `.venv` и `npm install`). Команда – из папки репозитория.
+
 ```bash
-scripts/check.sh        # тесты скилла (pytest, без сети и ключей) и синтаксис вспомогательных скриптов
+scripts/check.sh        # тесты всех скиллов (pytest, без сети и ключей) и синтаксис вспомогательных скриптов
 ```
 
 ## Логотипы

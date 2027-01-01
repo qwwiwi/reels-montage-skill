@@ -83,7 +83,7 @@ def frame_at(path: Path, t: float) -> np.ndarray:
         img = mh.extract_frame(path, max(0.0, t - 0.5 / FPS))
     if img is None and t > 0:
         # the face probe jitters +0.2 s around a caption: for the last caption of the reel that is past the end, so take
-        # the last frame (rebuild of the ads 02.12.2026: reel 1 asked for 32.55 s of a 32.50 s render)
+        # the last frame (a probe can ask for a time just past the end of the render)
         last = probe(path)["format"] - 1.5 / FPS  # inside the last frame, not on its edge
         if t > last:
             img = mh.extract_frame(path, max(0.0, last))
@@ -174,8 +174,8 @@ def check_render(
     rep.numbers["duration"] = {"render": pr, "cut": pc}
     if abs(pr.get("video", pr["format"]) - pc["video"]) > 1.5 / FPS:
         rep.failures.append(f"video duration {pr.get('video')} vs cut {pc['video']} (more than one frame)")
-    # the renderer ends the audio with its own video (which may be one frame longer than the cut, allowed above): reel 4 of
-    # the ads, cut audio 40.853 s, video 40.867 s, render 40.900 s / 40.900 s – trailing silence, not a sync error
+    # the renderer ends the audio with its own video (which may be one frame longer than the cut, allowed above): the extra
+    # audio is trailing silence, not a sync error
     padded_to_video = "audio" in pr and abs(pr["audio"] - pr.get("video", pr["format"])) <= 0.04 and pr["audio"] >= pc["audio"]
     if "audio" in pr and abs(pr["audio"] - pc["audio"]) > 0.04 and not padded_to_video:
         rep.failures.append(f"audio duration {pr['audio']} vs cut {pc['audio']} (more than 40 ms)")

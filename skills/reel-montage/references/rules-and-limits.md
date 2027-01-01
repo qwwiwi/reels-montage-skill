@@ -10,7 +10,7 @@
 - Render in the foreground or with a detached job: `hyperframes render` is cancelled when its parent shell exits (`render_cancelled_parent_exited` in `render.log`).
 - Hook whole from frame 0: the first scene is on screen, **sharp**, at the first frame (`card_in(sharp=True)`; other scenes settle from a blur, never from opacity 0), and the first caption words are solid at t = 0. The cut lands on a card, not on an empty panel.
 - Fill the frame: a full-screen visual is built for the strip y 130–1280 (card height ≈ 1110), a split visual for y 140–750; if a scene has less content, enlarge type and cards, do not leave a band.
-- Smooth beats busy (02.12.2026): one move at a time, text holds long enough to read; the pointer, typing and pulses
+- Smooth beats busy: one move at a time, text holds long enough to read; the pointer, typing and pulses
   below are removed or softened by `smooth.py` on the page. The canon's «new state every 1.5 s» (rule 3) still runs in the gate.
 - Scenes are built for motion, not for stills: a pointer that travels and clicks, typing with a caret, counters, toggles, a highlight bar. Between two states never more than 1.5 s; check the render with the contact sheet (frame every 0.5 s) and `longest_static_s` in `postcheck.json`.
 - Code that scrolls out of a window: show a line only while it lies fully inside (per-line opacity sets); lines half-hidden under an opaque bar are what `hyperframes check` reports as `text_occluded`.
