@@ -1,0 +1,30 @@
+{
+  "cards": [
+    {
+      "reel": 1,
+      "video": "reel.mp4",
+      "base": 0.5,
+      "still": 0.5,
+      "hook": {
+        "title": "Claude Code",
+        "logos": ["claude"],
+        "points": ["Выбрать папку", "Описать порядок", "Проверить результат"],
+        "bar": "Порядок в файлах",
+        "chip": "за вечер"
+      }
+    },
+    {
+      "reel": 2,
+      "video": "reel-2.mp4",
+      "base": 0.5,
+      "still": 0.5,
+      "hook": {
+        "title": "Claude и Codex",
+        "logos": ["claude", "codex"],
+        "points": ["Убрать дубли", "Разложить по годам"],
+        "bar": "Попробуйте",
+        "chip": "за вечер"
+      }
+    }
+  ]
+}

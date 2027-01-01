@@ -4,7 +4,7 @@
 Samples frames of the frozen cut, detects the face with the OpenCV Haar cascade (BSD) and writes
 a per-sample list plus the worst-case head box. The face detector returns brow-to-chin only;
 hair and ears are added with ``HAIR_UP`` / ``SIDE`` factors that were calibrated by eye on grid
-frames of this take (``--grid`` writes such frames). The result is a starting point: the owner
+frames of this take (``--grid`` writes such frames). The result is a starting point: the author
 of the reel confirms it on the grid frame and may overwrite ``head`` in the config.
 
 Everything is in source pixels of the 1080x1920 cut.

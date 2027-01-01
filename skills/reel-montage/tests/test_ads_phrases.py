@@ -1,4 +1,4 @@
-"""Ads pass 3 (Argon on pass 2: 7/6/6/6/7): captions as phrases, panels held longer, internal animations slow.
+"""Ad reels: captions as phrases, panels held longer, internal animations slow.
 
 At x1.4 the canon flashes (1-3 words, word by word) changed every 200-300 ms and the speaker plates changed width with
 every word. The ads override shows a phrase of 3-5 words at once, breaks on natural pauses, keeps it at least 1 s on
@@ -21,7 +21,7 @@ from reel_config import load_config
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "ads" / "rhythm-ads-smooth.json"
 PHRASE = rc.CaptionStyle(**json.loads(EXAMPLE.read_text(encoding="utf-8"))["captions"])   # the ads block as built
 # x1.4 speech: a word every 0.25 s
-SPEECH = ("сегодня расскажу как агенты помогают бизнесу и экономят часы каждый день мы автоматизируем рутину "
+SPEECH = ("сегодня расскажу как агенты помогают разбору и экономят часы каждый день мы автоматизируем рутину "
           "и отдаём агентам задачи которые раньше делали люди руками")
 
 
@@ -41,7 +41,7 @@ def test_phrases_hold_three_to_five_words_for_at_least_a_second() -> None:
     words = make_words(SPEECH, step=0.25)
     plan = _plan(words)
     canon = [g for g in rc.build_groups(words, plan) if g.shot > 0]
-    assert any(g.end - g.start < 1.0 for g in canon)              # the canon flashes are what Argon saw flicker
+    assert any(g.end - g.start < 1.0 for g in canon)              # the canon flashes flicker at x1.4
     groups = rc.build_groups(words, plan, PHRASE)
     body = [g for g in groups if g.shot > 0]
     assert body and rc.check_groups(groups, plan, PHRASE) == []
@@ -54,11 +54,11 @@ def test_phrases_hold_three_to_five_words_for_at_least_a_second() -> None:
 
 
 def test_phrase_breaks_on_a_natural_pause_and_merges_short_tails() -> None:
-    words = make_words("итак мы внедрили агентов, теперь клиенты ждут меньше", step=0.25, gap_after={3: 0.4})
+    words = make_words("итак мы разобрали архивы, теперь поиски идут быстрее", step=0.25, gap_after={3: 0.4})
     raw = {"shots": [{"from": 0, "type": "split"}, {"from": 0.2, "type": "split"}], "scenes": [{"shot": 0, "kind": "x10"}, {"shot": 1, "kind": "x10"}]}
     plan = rp.build_plan(raw, words, words[-1].end + 0.2)
     texts = [g.text for g in rc.build_groups(words, plan, PHRASE) if g.shot == 1]
-    assert texts[0].endswith("агентов,")                            # the pause and the comma close the phrase
+    assert texts[0].endswith("архивы,")                            # the pause and the comma close the phrase
     assert all(len(t.split()) >= 3 for t in texts)                   # no 1-2 word tail left on its own
 
 
@@ -108,10 +108,10 @@ def test_pass3_panel_floor_keeps_the_first_panel_up_longer() -> None:
     import scenes
     from scene_base import SceneContext
     ads = Rhythm(**json.loads(EXAMPLE.read_text(encoding="utf-8"))["rhythm"])
-    data = {"intro": {"text": "Про каких агентов", "at": 10.0},
-            "items": [{"text": "Claude", "at": 10.5}, {"text": "Codex", "at": 11.0}, {"text": "Лучшие", "what": "Два лучших", "at": 12.0}]}
+    data = {"intro": {"text": "Про какие файлы", "at": 10.0},
+            "items": [{"text": "Claude", "at": 10.5}, {"text": "Codex", "at": 11.0}, {"text": "Главные", "what": "Два главных", "at": 12.0}]}
     built = scenes.build_scene(Scene(0, 0, "hc_services", "dark", 10.0, 14.0, data), False, SceneContext(rhythm=ads))
-    # «Про каких агентов» now needs 2.5 s, so «Два лучших» at 12.0 s would cut it short: it only lights its row
+    # «Про какие файлы» now needs 2.5 s, so «Два главных» at 12.0 s would cut it short: it only lights its row
     assert built.html.count('class="x-pn"') == 1 and built.reads == []
 
 

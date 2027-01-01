@@ -37,9 +37,9 @@ class CaptionStyle:
     lead: float = 0.04            # group appears this early
     hold: float = 0.30            # and stays this long after the last word
     fade: float = 0.25            # a word goes from semi-transparent to solid in this time
-    fade_from: float = 0.55       # starting opacity of a word (0.3 read as a greyed caption on dark scenes, QA-v3 #5)
+    fade_from: float = 0.55       # starting opacity of a word (lower reads as a greyed caption on dark scenes)
     hook_solid: float = 0.45      # in the group that starts at frame 0 the words spoken within this time are solid from t=0 (no fade)
-    # Ads override (Argon on pass 2, owner): "phrase" shows a whole phrase at once instead of the canon's
+    # Ads override: "phrase" shows a whole phrase at once instead of the canon's
     # word-by-word flashes, which at x1.4 changed every 200-300 ms. The hook shot (shot 0) keeps the canon flashes.
     mode: str = "flash"           # "flash" = canon; "phrase" = ads
     phrase_min_words: int = 3     # a phrase closes on a natural pause only once it holds this many words
@@ -217,7 +217,7 @@ def _phrases(words: list[Word], begin: float, limit: float, style: CaptionStyle)
 
     A phrase is on screen from its first word (``lead`` early, not before ``begin``) until two frames before the next phrase,
     the last one until ``limit`` (end of the shot or the next punch window). Costs, from heavy to light: on screen shorter
-    than ``phrase_min_s`` (Argon: 1-1.5 s per caption), fewer than ``phrase_min_words`` or more than ``phrase_max_words``
+    than ``phrase_min_s`` (a caption needs 1-1.5 s), fewer than ``phrase_min_words`` or more than ``phrase_max_words``
     words, a break that is not a natural pause (sentence end, comma, silence longer than ``gap_break``), a sentence end
     inside a phrase. A phrase must fit the caption lines (``_layout``); one word that does not is a phrase of its own.
     """

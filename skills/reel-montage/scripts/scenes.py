@@ -512,7 +512,7 @@ def _beat(b: SB, eid: str, t_from: float, t_to: float) -> None:
 
 
 def follow_card(b: SB, d: dict[str, Any]) -> None:
-    """Follow card (split or full-screen): the owner's account, a cursor presses the button and «Подписаться» switches to «Подписки».
+    """Follow card (split or full-screen): the author's account, a cursor presses the button and «Подписаться» switches to «Подписки».
 
     Handle, display name and avatar come from the reel config (``SceneContext.account``), never from the plan or the code. No follower or
     post counters (they would be invented or stale) and no grey stand-in posts (v4: no decorative placeholders): the full-screen card is
@@ -640,20 +640,20 @@ def _pulse_newest(b: SB, popped: list[tuple[float, str]]) -> None:
 
 
 def logo_file(assets: Path | None, name: str) -> Path:
-    """Resolve a logo the owner put into the reel's assets folder; nothing is downloaded and nothing outside the folder is read.
+    """Resolve a logo the author put into the reel's assets folder; nothing is downloaded and nothing outside the folder is read.
 
     Raises:
         ValueError: when there is no assets folder, the name is a URL, the file is missing, has a wrong type or lies outside the folder.
     """
     if assets is None:
-        raise ValueError("logo_pop needs the reel's assets folder (assets/ next to reel_config.json, or `assets_dir` in it) with the owner's logo files")
+        raise ValueError("logo_pop needs the reel's assets folder (assets/ next to reel_config.json, or `assets_dir` in it) with the author's logo files")
     return local_file(name, assets, LOGO_SUFFIXES, "logo")      # refuses URLs and anything outside the folder
 
 
 def logo_pop(b: SB, d: dict[str, Any]) -> None:
     """Logo tiles of the services the author names, springing onto the card at their words (split or full-screen visual; up to three).
 
-    Logos come only from files the owner supplied in the reel's assets folder (``reel_config`` ``assets_dir``); the label is the name the
+    Logos come only from files the author supplied in the reel's assets folder (``reel_config`` ``assets_dir``); the label is the name the
     author says, from 32 px. Split: a row of square tiles. Full-screen: one wide row per service (logo left, name right) so the stack fills
     the frame. No empty slots (v4: no decorative placeholders); the first pop comes with the cut and the newest tile pulses slowly.
     """
@@ -699,12 +699,12 @@ BUILDERS: dict[str, Callable[[SB, dict[str, Any]], None]] = {
     "hook": hook, "terminal": terminal, "code_sea": code_sea, "toggle": toggle, "app": app, "agent_chat": agent_chat,
     "confirm": confirm, "files": files, "workspace": workspace, "cta_comment": cta_comment, "dm": dm, "x10": x10,
     "follow_card": follow_card, "chips": chips, "logo_pop": logo_pop,
-    **HC_BUILDERS,       # scenes built from the owner's component library (html-components), see scenes_hc.py
+    **HC_BUILDERS,       # scenes built from the author's component library (html-components), see scenes_hc.py
 }
 
 
 def build_scene(scene: Scene, full: bool, ctx: SceneContext | None = None) -> Built:
-    """Build one scene from its plan data; ``ctx`` carries what the reel config supplies (the owner's account)."""
+    """Build one scene from its plan data; ``ctx`` carries what the reel config supplies (the author's account)."""
     if scene.kind not in BUILDERS:
         raise ValueError(f"unknown scene kind {scene.kind!r}; known: {sorted(BUILDERS)}")
     data = dict(scene.data)

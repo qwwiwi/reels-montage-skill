@@ -1,9 +1,7 @@
-"""Smoothness pass over the GSAP timeline of a reel (owner 02.12.2026).
+"""Smoothness pass over the GSAP timeline of a reel.
 
-The owner found the ads «too jerky: elements twitch too hard and too fast». Argon watched all five finals and gave one
-recipe (``references/smooth-recipe.md``); the owner then moved the speed-up in front of the graphics (
-cut -> x1.4 -> graphics on the sped-up video), so every duration here is what the viewer sees, nothing is compressed
-afterwards.
+The recipe is ``references/smooth-recipe.md``. The speed-up comes before the graphics (cut -> x1.4 -> graphics on the
+sped-up video), so every duration here is what the viewer sees, nothing is compressed afterwards.
 
 ``smooth_lines`` rewrites the tweens every scene builder writes, at one place (``build_composition``), so no scene can
 slip past the recipe:
@@ -17,9 +15,9 @@ slip past the recipe:
 * the mouse pointer and its click rings are hidden (``POINTER_CSS``): the highlighted row does the pointing.
 
 ``tl.set`` lines (instant states, the hook solid at frame 0, the shot layout) are kept as they are, and so is a line
-marked with ``KEEP`` (the ads' phrase captions fade in 0.12-0.15 s by design, Argon pass 2).
+marked with ``KEEP`` (the ads' phrase captions fade in 0.12-0.15 s by design).
 
-Ads pass 3 (Argon on pass 2: «прогресс-бар бежит», «ползунок пролетает»): with ``anim_min_s`` (``Rhythm.anim_min_s``) every
+Ads: with ``anim_min_s`` (``Rhythm.anim_min_s``) every
 fill of a bar or slider (a ``width``/``left``/``x`` tween inside a card) lasts at least that long and lands with ease-out.
 """
 
@@ -38,7 +36,7 @@ TYPEWRITER = re.compile(r'(tl\.to\("#[^"]+ \.ch", \{opacity:1, )duration:\.?0*\.
 CARET_CHAR = re.compile(r'tl\.set\("#(\w+?)c(\d+)", \{display:"inline"\}, ([\d.]+)\);')
 # Hidden but laid out: the gate still measures their boxes. ``.tyc::after`` is the block caret of a caret-typed line: the
 # line now shows whole at its first character, but the caret's own off-switch stays at the old end of typing, so a lime
-# square sat after the finished line (rebuild of the ads, 02.12.2026: «Настроить файл▮», «БЕСПЛАТНО▮»).
+# square would sit after the finished line.
 KEEP = " // keep"  # a line the recipe leaves alone
 FILL = re.compile(r'\{(?:width|left):"[\d.]+%"')
 LINEAR = re.compile(r'ease:"(?:none|linear|power1\.inOut|sine\.inOut)"')

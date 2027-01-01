@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local checks (no CI): tests of the skill and syntax of the Node helpers.
+# Local checks (no CI): tests of every skill and syntax of the Node helpers.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,5 +23,8 @@ for f in "$SKILL"/scripts/*.mjs; do
 done
 
 echo "check: pytest"
-cd "$SKILL"
-"$PY" -m pytest -q -p no:cacheprovider tests
+for dir in "$ROOT"/skills/*; do
+  [ -d "$dir/tests" ] || continue
+  echo "check: ${dir#"$ROOT"/}"
+  (cd "$dir" && "$PY" -m pytest -q -p no:cacheprovider tests)
+done

@@ -1,7 +1,6 @@
 # Smoothness recipe
 
-Written after the author found the first ad reels «too jerky: elements twitch too hard and too fast, not always clear». The
-video reviewer (Argon) watched the finals and proposed the recipe; the montage model implemented it in `scripts/smooth.py`.
+Elements that twitch hard and fast are tiring and unclear. `scripts/smooth.py` applies this recipe to every tween.
 Numbers are seconds the viewer sees (the graphics are built on the sped-up cut, see `style-and-delivery.md` item 1).
 
 - **Entry** of a card or element **0.35–0.45 s** (0.4), fade + slide 15–30 px, **cubic/quart ease-out** (`power3.out`), no overshoot.

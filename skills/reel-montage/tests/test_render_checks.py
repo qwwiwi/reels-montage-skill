@@ -135,7 +135,7 @@ def test_classify_tells_speaker_split_and_visual_apart() -> None:
 # --- interface zone of full-screen visuals ---------------------------------------------------
 
 def test_anything_in_1520_1920_of_a_visual_fails_even_a_few_filler_blocks() -> None:
-    """QA-v3 #1: the decorative blocks are gone; the interface zone stays free of graphics."""
+    """The decorative blocks are gone; the interface zone stays free of graphics."""
     img = blank()
     assert rc.ui_zone_problem("v", img) is None
     assert rc.ui_zone_problem("v", _filled()) is None
@@ -147,7 +147,7 @@ def test_anything_in_1520_1920_of_a_visual_fails_even_a_few_filler_blocks() -> N
     assert "interface zone" in (rc.ui_zone_problem("v", blocks) or "")
 
 
-# --- empty band in a full-screen visual (QA-v2 #1) --------------------------------------------
+# --- empty band in a full-screen visual --------------------------------------------
 
 def test_card_in_the_top_65_percent_with_an_empty_lower_third_fails() -> None:
     img = blank()
@@ -183,7 +183,7 @@ def test_background_grid_does_not_fill_an_empty_band() -> None:
     assert rc.empty_band(img) > 700
 
 
-# --- hook: frame 0 is sharp and its caption is solid (QA-v2 #3) --------------------------------
+# --- hook: frame 0 is sharp and its caption is solid --------------------------------
 
 def _texty() -> np.ndarray:
     img = blank()
@@ -211,7 +211,7 @@ def test_faint_first_caption_word_fails_the_hook_check() -> None:
     assert rc.hook_problems(_texty(), _texty(), Box(300, 800, 700, 900), first=settled, settled_caption=settled) == []
 
 
-# --- state changes: tighter than 2 s (QA-v2 #2) -------------------------------------------------
+# --- state changes: tighter than 2 s -------------------------------------------------
 
 def test_a_picture_that_holds_for_1_7_seconds_already_fails() -> None:
     assert rc.STATE_GAP_MAX_S <= 2.0
@@ -221,7 +221,7 @@ def test_a_picture_that_holds_for_1_7_seconds_already_fails() -> None:
     assert rc.static_problems("seg", [True] + [False] * 14 + [True], 0.1) == []
 
 
-# --- reminder of the code word in the last seconds (QA-v2 #5) ---------------------------------
+# --- reminder of the code word in the last seconds ---------------------------------
 
 def test_reminder_box_must_show_ink_that_changes_at_the_end() -> None:
     early, last = blank(), blank()
@@ -233,7 +233,7 @@ def test_reminder_box_must_show_ink_that_changes_at_the_end() -> None:
 
 
 def test_a_pointer_move_alone_is_not_a_visible_state_change() -> None:
-    """QA-v2 #2: v2 passed the old detector (any tiny change counted) while the reviewer saw a static card."""
+    """A detector that counts any tiny change passes a card that looks static."""
     a = np.full((480, 270), 200, np.uint8)
     pointer = a.copy()
     pointer[100:114, 100:114] = 40                  # a 56 px pointer at full size = 14 px small
@@ -245,7 +245,7 @@ def test_a_pointer_move_alone_is_not_a_visible_state_change() -> None:
 
 
 def test_frame_past_the_end_falls_back_to_the_last_frame(tmp_path) -> None:  # type: ignore[no-untyped-def]
-    # the face probe of the last caption jitters +0.2 s past the end (ads rebuild 02.12.2026: 32.55 s of a 32.50 s reel)
+    # the face probe of the last caption jitters +0.2 s past the end (32.55 s of a 32.50 s reel)
     import shutil
     import subprocess
 

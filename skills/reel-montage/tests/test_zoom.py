@@ -71,8 +71,8 @@ def test_zoom_never_switches_in_the_middle_of_a_spoken_word() -> None:
     words = rp.load_words(EXAMPLES / "words-test-reel.json")
     duration = json.loads((EXAMPLES / "words-test-reel.json").read_text(encoding="utf-8"))["duration"]
     raw = json.loads((EXAMPLES / "plan-test-reel.json").read_text(encoding="utf-8"))
-    raw["shots"][2].update({"from": 6.3, "zoom": 1.12})       # «командами.» sounds 6.06-6.54: the cut would slice it
-    with pytest.raises(rp.PlanError, match="middle of the spoken word «командами»"):
+    raw["shots"][2].update({"from": 6.3, "zoom": 1.12})       # «названий.» sounds 6.27-6.55: the cut would slice it
+    with pytest.raises(rp.PlanError, match="middle of the spoken word «названий»"):
         rp.build_plan(raw, words, duration)
     # the same shot at its word, with the usual lead before it, is accepted
     raw["shots"][2].update({"from": {"word": "И", "after": 6.0, "before": 7.0}, "zoom": 1.12})
@@ -173,7 +173,7 @@ def test_too_much_zoom_on_a_low_chin_is_a_problem_of_the_shot() -> None:
 
 # ---- generator and gate on the example reel -----------------------------------------------------
 
-ZOOM_EXAMPLE = {"from": {"word": "И", "after": 6.0, "before": 7.0}, "type": "speaker", "note": "breath: «это не для меня»", "zoom": 1.12}
+ZOOM_EXAMPLE = {"from": {"word": "И", "after": 6.0, "before": 7.0}, "type": "speaker", "note": "breath: «руками это не разобрать»", "zoom": 1.12}
 
 
 def zoom_edit(raw: dict) -> None:
@@ -212,7 +212,7 @@ def _boxes(info, mutate: dict | None = None):  # noqa: ANN001, ANN202
         box.update(mutate.get(g.id, {}))
         caps.append({"id": g.id, "mode": slot.mode, "shot": g.shot_type, "start": g.start, "duration": g.end - g.start, "text": g.text, "w": 680.0, "h": 174.0, **box,
                      "words": [{"text": w.w, "x0": 200.0, "y0": box["y0"], "x1": 300.0, "y1": box["y1"]} for w in g.words]})
-    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ВЫХОДНЫЕ"}}}
+    return {"fontsOk": True, "captions": caps, "scenes": [], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ПОРЯДОК"}}}
 
 
 def test_gate_is_recomputed_for_the_zoomed_crop(built_zoom, tmp_path: Path) -> None:  # noqa: ANN001

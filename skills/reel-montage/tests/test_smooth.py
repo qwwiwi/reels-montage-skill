@@ -1,4 +1,4 @@
-"""Smoothness recipe of 02.12.2026: the GSAP pass and the built page."""
+"""Smoothness recipe: the GSAP pass and the built page."""
 
 import re
 from pathlib import Path
@@ -57,6 +57,6 @@ def test_built_page_follows_the_recipe(tmp_path: Path) -> None:
 
 def test_block_caret_of_a_typed_line_is_hidden() -> None:
     # the caret's off-switch stays at the old end of typing (``--cr:0`` at end + hold), so after the line shows whole
-    # a lime square stood after it for the length of the typing (ads rebuild 02.12.2026, reel 2 «Настроить файл▮»)
+    # a lime square stood after it for the length of the typing («Настроить файл▮»)
     rules = {k.strip(): v for k, v in re.findall(r"([^{}]+?)\s*\{([^}]*)\}", smooth.POINTER_CSS)}
     assert "opacity:0 !important" in rules[".tyc::after"]

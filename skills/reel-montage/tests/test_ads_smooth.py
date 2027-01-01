@@ -1,4 +1,4 @@
-"""Ads smoothness override (owner 02.12.2026): rhythm in the config, soft transitions, calm scenes."""
+"""Ads smoothness override: rhythm in the config, soft transitions, calm scenes."""
 
 import json
 from dataclasses import replace
@@ -18,8 +18,8 @@ from scene_base import SceneContext
 
 ADS = Rhythm(profile="ads-smooth", max_run_s=16.0, speaker_min_s=2.5, speaker_max_s=8.0, check_shares=False,
              max_static_s=5.0, min_shot_s=2.5, transition_s=0.38, calm_scenes=True, read_min_s=2.5, anim_min_s=1.2,
-             full_visual_min_s=3.0)  # pass 3 (Argon on pass 2): shots and panels >= 2.5 s, slow fills, no visual < 3 s
-PASS2 = replace(ADS, read_min_s=1.5)   # the pass-2 reading floor; pass 3 holds panels >= 2.5 s (test_ads_phrases)
+             full_visual_min_s=3.0)  # shots and panels >= 2.5 s, slow fills, no visual < 3 s
+PASS2 = replace(ADS, read_min_s=1.5)   # a lower reading floor; the ads config holds panels >= 2.5 s (test_ads_phrases)
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "ads" / "rhythm-ads-smooth.json"
 
 
@@ -76,8 +76,8 @@ def _services(data: dict, calm: bool, start: float = 10.0, end: float = 14.0, rh
     return scenes.build_scene(sc, False, SceneContext(rhythm=rhythm or (PASS2 if calm else Rhythm())))
 
 
-ITEMS = {"intro": {"text": "Про каких агентов", "at": 10.0},
-         "items": [{"text": "Claude", "at": 10.5}, {"text": "Codex", "at": 11.0}, {"text": "Лучшие", "what": "Два лучших инструмента", "at": 12.0}]}
+ITEMS = {"intro": {"text": "Про какие файлы", "at": 10.0},
+         "items": [{"text": "Claude", "at": 10.5}, {"text": "Codex", "at": 11.0}, {"text": "Главные", "what": "Два главных помощника", "at": 12.0}]}
 
 
 def test_calm_list_has_no_dark_inversion_and_no_big_numbers() -> None:
@@ -89,8 +89,8 @@ def test_calm_list_has_no_dark_inversion_and_no_big_numbers() -> None:
 
 def test_calm_panels_hold_until_read() -> None:
     calm = _services(ITEMS, calm=True)
-    # «Про каких агентов» (3 words: 1.5 s) is not read when «Claude» comes at 10.5 s: Claude and Codex only light their rows,
-    # «Два лучших инструмента» replaces the intro at 12.0 s and holds 2 s to the end
+    # «Про какие файлы» (3 words: 1.5 s) is not read when «Claude» comes at 10.5 s: Claude and Codex only light their rows,
+    # «Два главных помощника» replaces the intro at 12.0 s and holds 2 s to the end
     assert calm.html.count('class="x-pn"') == 2
     assert calm.reads == []
     short = _services(ITEMS, calm=True, end=12.6)

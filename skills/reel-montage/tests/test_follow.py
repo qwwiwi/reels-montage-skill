@@ -191,7 +191,7 @@ def built_follow(tmp_path_factory: pytest.TempPathFactory):  # noqa: ANN201
     # shot 9 (split, 25.8-29.0 s = 62-69 % of 41.8 s) becomes the follow card; the call to action starts at 32.4 s
     return build_example(
         tmp,
-        edit_plan=lambda raw: replace_scene(raw, 9, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "разобраться"}}),
+        edit_plan=lambda raw: replace_scene(raw, 9, {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "подключить"}}),
         edit_config=lambda raw: raw.update(account={**ACCOUNT, "avatar": "assets/avatar.png"}),
         assets={"avatar.png": PNG},
     )
@@ -217,7 +217,7 @@ def _boxes(info, cap_over_card: bool):  # noqa: ANN001, ANN202
     top = 600.0 if cap_over_card else 280.0
     scene = {"id": f"s{sc.n}", "kind": "follow_card", "zone": "split", "start": sc.start, "dur": sc.end - sc.start,
              "cards": [{"id": "c", "x0": 60.0, "y0": top, "x1": 1020.0, "y1": top + 330.0, "w": 960.0, "h": 330.0}], "loose": [], "parts": []}
-    return {"fontsOk": True, "captions": caps, "scenes": [scene], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ВЫХОДНЫЕ"}}}
+    return {"fontsOk": True, "captions": caps, "scenes": [scene], "roles": {"codeword": {"x0": 100.0, "y0": 420.0, "x1": 900.0, "y1": 600.0, "font": 124.0, "text": "ПОРЯДОК"}}}
 
 
 def test_gate_fails_a_caption_that_meets_the_follow_card(built_follow) -> None:  # noqa: ANN001

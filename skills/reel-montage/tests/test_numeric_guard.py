@@ -16,12 +16,12 @@ from conftest import EXAMPLES, replace_scene
 DURATION = json.loads((EXAMPLES / "words-test-reel.json").read_text(encoding="utf-8"))["duration"]
 
 CHIPS = {"kind": "chips", "bg": "dark", "title": "ТЕРМИНАЛ", "items": [
-    {"text": "Терминал", "sign": "-", "at": {"word": "терминал", "after": 12.0}},
-    {"text": "Не нужен", "sign": "-", "at": {"word": "нужен"}}]}                                   # shot 4: full-screen visual, 12.13-14.23 s
+    {"text": "Терминал", "sign": "-", "at": {"word": "кодить", "after": 12.0}},
+    {"text": "Не нужен", "sign": "-", "at": {"word": "придется"}}]}                                   # shot 4: full-screen visual, 12.13-14.23 s
 LOGOS = {"kind": "logo_pop", "bg": "light", "title": "ПРИЛОЖЕНИЕ", "items": [
     {"name": "Claude", "file": "claude.png", "at": {"word": "приложение,"}},
-    {"name": "Codex", "file": "marks/codex.png", "at": {"word": "любым"}}]}                         # shot 5: split, 14.23-17.63 s
-FOLLOW = {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "разобраться"}}                 # shot 9: split, 25.83-28.97 s
+    {"name": "Codex", "file": "marks/codex.png", "at": {"word": "спокойно"}}]}                         # shot 5: split, 14.23-17.63 s
+FOLLOW = {"kind": "follow_card", "bg": "dark", "flip_at": {"word": "подключить"}}                 # shot 9: split, 25.83-28.97 s
 
 # the bad values of the review: huge, infinite, NaN, a 401-digit integer, negative, a string, null, a bool, a list, an object
 BAD = [1e308, 1e309, float("nan"), 10 ** 400, -1, "3", None, True, [], {}]
@@ -37,10 +37,10 @@ def base_raw() -> dict[str, Any]:
     replace_scene(raw, 4, copy.deepcopy(CHIPS))
     replace_scene(raw, 5, copy.deepcopy(LOGOS))
     replace_scene(raw, 9, copy.deepcopy(FOLLOW))
-    raw["shots"][2]["zoom"] = 1.12                         # speaker shot at «И» (6.64 s): a sentence boundary
-    raw["punch"] = [{"from": {"word": "боялся", "after": 18.0, "before": 19.0, "nth": 0, "plus": 0},
-                     "to": {"word": "пишет", "after": 19.0, "before": 20.0, "plus": -0.1},
-                     "words": ["боялся"]}]                 # speaker shot 17.63-19.17 s
+    raw["shots"][2]["zoom"] = 1.12                         # speaker shot at «И» (6.65 s): a sentence boundary
+    raw["punch"] = [{"from": {"word": "рутину", "after": 18.0, "before": 19.0, "nth": 0, "plus": 0},
+                     "to": {"word": "делает", "after": 19.0, "before": 20.0, "plus": -0.1},
+                     "words": ["рутину"]}]                 # speaker shot 17.63-19.17 s
     return raw
 
 
@@ -56,10 +56,10 @@ def test_the_base_plan_with_every_move_is_valid() -> None:
 # ---- the exact inputs of the review (reel-review2-findings.md) --------------------------------------
 
 @pytest.mark.parametrize("punch", [
-    {"from": 1e308, "to": 19.1, "words": ["боялся"]},
-    {"from": 1e309, "to": 19.1, "words": ["боялся"]},
-    {"from": {"word": "боялся", "after": 18, "plus": 1e309}, "to": 19.1, "words": ["боялся"]},
-    {"from": {"word": "боялся", "after": 18}, "to": {"word": "пишет", "after": 19, "plus": 1e309}, "words": ["боялся"]},
+    {"from": 1e308, "to": 19.1, "words": ["рутину"]},
+    {"from": 1e309, "to": 19.1, "words": ["рутину"]},
+    {"from": {"word": "рутину", "after": 18, "plus": 1e309}, "to": 19.1, "words": ["рутину"]},
+    {"from": {"word": "рутину", "after": 18}, "to": {"word": "делает", "after": 19, "plus": 1e309}, "words": ["рутину"]},
 ])
 def test_review_punch_inputs_are_plan_errors(punch: dict[str, Any]) -> None:
     raw = base_raw()
@@ -70,8 +70,8 @@ def test_review_punch_inputs_are_plan_errors(punch: dict[str, Any]) -> None:
 
 def test_review_inputs_arrive_as_json_text() -> None:
     """json.loads turns 1e309 into inf and NaN / Infinity into floats: the same errors for a plan read from a file."""
-    for text in ('[{"from":1e308,"to":19.1,"words":["боялся"]}]', '[{"from":1e309,"to":19.1,"words":["боялся"]}]',
-                 '[{"from":NaN,"to":19.1,"words":["боялся"]}]', '[{"from":{"word":"боялся","after":18,"plus":Infinity},"to":19.1,"words":["боялся"]}]'):
+    for text in ('[{"from":1e308,"to":19.1,"words":["рутину"]}]', '[{"from":1e309,"to":19.1,"words":["рутину"]}]',
+                 '[{"from":NaN,"to":19.1,"words":["рутину"]}]', '[{"from":{"word":"рутину","after":18,"plus":Infinity},"to":19.1,"words":["рутину"]}]'):
         raw = base_raw()
         raw["punch"] = json.loads(text)
         with pytest.raises(rp.PlanError, match="punch"):
@@ -121,7 +121,7 @@ def test_negative_plus_is_a_shift_and_a_shift_out_of_the_reel_is_refused() -> No
     with pytest.raises(rp.PlanError, match=r"punch\.from\.plus"):
         build(raw)
     raw = base_raw()
-    raw["punch"][0]["from"] = {"word": "боялся", "after": 18, "edge": "end", "plus": -40}      # in range alone, below zero after the arithmetic
+    raw["punch"][0]["from"] = {"word": "рутину", "after": 18, "edge": "end", "plus": -40}      # in range alone, below zero after the arithmetic
     with pytest.raises(rp.PlanError, match=r"punch\.from"):
         build(raw)
 
@@ -162,14 +162,14 @@ def _item(kind: str, *sub: str) -> Callable[[dict[str, Any], Any], None]:
         if not sub:
             item["at"] = value
         else:
-            item["at"] = {"word": "терминал", "after": 12.0, **{sub[0]: value}}
+            item["at"] = {"word": "кодить", "after": 12.0, **{sub[0]: value}}
     return put
 
 
 def _flip(*sub: str) -> Callable[[dict[str, Any], Any], None]:
     def put(raw: dict[str, Any], value: Any) -> None:
         scene = _scene("follow_card")(raw)
-        scene["flip_at"] = value if not sub else {"word": "разобраться", sub[0]: value}
+        scene["flip_at"] = value if not sub else {"word": "подключить", sub[0]: value}
     return put
 
 

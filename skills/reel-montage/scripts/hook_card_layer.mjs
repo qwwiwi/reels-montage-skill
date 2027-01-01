@@ -7,11 +7,11 @@
 //     {"kind": "piece", "x": 0, "y": 120, "w": 1080, "h": 658, "toX": 0, "toY": 255},   // crop of src, moved
 //     {"kind": "rect", "x": 160, "y": 330, "w": 84, "h": 84, "color": "#FDFBF7"},       // paint over a glyph
 //     {"kind": "logo", "file": "<svg/png>", "x": 166, "y": 335, "size": 72, "multiply": true}, // brand file, unaltered
-//     {"kind": "card", "x": 60, "y": 276, "w": 960, "h": 150, "text": "Codex за выходные",
+//     {"kind": "card", "x": 60, "y": 276, "w": 960, "h": 150, "text": "Порядок в файлах",
 //      "logo": "<file>", "logoSize": 96, "font": 84},                                     // headline card
 //     {"kind": "row", "cx": 142, "cy": 492, "d": 80, "n": 1, "x": 212, "text": "Жизнь", "font": 50},  // lime number + point
 //     {"kind": "bar", "x": 60, "y": 774, "w": 960, "h": 150, "logos": ["<file>"], "logoSize": 52,
-//      "name": "Codex", "chip": "за выходные", "font": 44}]}                              // bottom bar of the example
+//      "name": "Codex", "chip": "за вечер", "font": 44}]}                              // bottom bar of the example
 // A headline card takes "logo" (one file) or "logos" (several, e.g. Claude and Codex); a headline that is too wide
 // for its card is set smaller (down to 60 px) and the used size is reported.
 // The grid tile repeats from y = phase, so a piece moved by dy keeps the 54 px grid continuous when
@@ -32,6 +32,14 @@ const spec = JSON.parse(readFileSync(specArg, "utf8"));
 const W = 1080;
 const H = 960;
 
+// A rect colour comes from the cards file: only #RRGGBB is accepted, and it is set through the DOM, never as markup.
+const fills = spec.items.filter((it) => it.kind === "rect").map((it) => it.color);
+const badFill = fills.findIndex((c) => typeof c !== "string" || !/^#[0-9a-fA-F]{6}$/.test(c));
+if (badFill >= 0) {
+  console.error(`rect colour must be #RRGGBB, got ${JSON.stringify(fills[badFill])}`);
+  process.exit(2);
+}
+
 const MIME = { ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
 const uri = (file) => {
   const mime = MIME[extname(file).toLowerCase()];
@@ -51,7 +59,7 @@ for (const it of spec.items) {
   if (it.kind === "piece") {
     parts.push(`<div style="position:absolute;${box(it.toX, it.toY, it.w, it.h)}background:url(${src}) -${it.x}px -${it.y}px / ${W}px ${H}px no-repeat"></div>`);
   } else if (it.kind === "rect") {
-    parts.push(`<div style="position:absolute;${box(it.x, it.y, it.w, it.h)}background:${it.color}"></div>`);
+    parts.push(`<div class="fill" style="position:absolute;${box(it.x, it.y, it.w, it.h)}"></div>`);
   } else if (it.kind === "logo") {
     parts.push(`<img alt="" src="${uri(it.file)}" style="position:absolute;${box(it.x, it.y, it.size, it.size)}object-fit:contain${it.multiply ? ";mix-blend-mode:multiply" : ""}">`);
   } else if (it.kind === "card") {
@@ -73,7 +81,7 @@ for (const it of spec.items) {
   }
 }
 
-// The card look is measured on the reels' own paper cards: paper #FDFBF7, a 2 px #D8D7CF line, radius 28,
+// The card look matches the paper cards of the scenes: paper #FDFBF7, a 2 px #D8D7CF line, radius 28,
 // a dark soft shadow under the card, ink #24251E. Inter Tight is not installed here, so the headline uses the
 // system grotesque at the same weight and a tight tracking.
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -111,6 +119,9 @@ try {
   await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await page.setContent(html, { waitUntil: "load" });
   await page.evaluate(async () => { await document.fonts.ready; });
+  await page.evaluate((colours) => {
+    document.querySelectorAll(".fill").forEach((el, i) => { el.style.backgroundColor = colours[i]; });
+  }, fills);
   // A headline wider than its card is set smaller, down to 60 px.
   await page.evaluate(() => {
     for (const el of document.querySelectorAll(".hc")) {

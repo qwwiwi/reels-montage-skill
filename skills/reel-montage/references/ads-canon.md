@@ -1,12 +1,12 @@
-# Рекламные рилсы – утверждённый канон (02.12.2026)
+# Рекламные рилсы – канон
 
-The author approved the pass-3 ad reels on 02.12.2026 and asked to fix every rule we made in the skill. For an **ad reel** (Meta ads, CTA to a free practicum/stream) the rules below are the canon; the
+For an **ad reel** (Meta ads, CTA to a free practicum/stream) the rules below are the canon; the
 config blocks that switch them on are in the two subsections after this list. Build steps 1–9 of «Workflow» in `SKILL.md` stay as they are.
 
 **Order and format**
 
-1. **Hook v6** on the opening split: static card under the safe zone, coloured logos + headline starting with the tool name +
-   2–4 numbered points + lime chip; drafts to the author before the full render (canon rule 7).
+1. **Hook card** on the opening split: static card under the safe zone, coloured logos + headline starting with the tool name +
+   2–4 numbered points + lime chip; drafts to the author before `--final` (canon rule 7).
 2. **x1.4 before the graphics** (`speed_first.py`, plan seconds /1.4 with `--plan`); everything is built on the sped-up cut,
    the render is never sped up.
 3. **Meta-safe text**: no prices, income, money savings, guaranteed results or negative statements about the viewer – cut them
@@ -22,7 +22,7 @@ config blocks that switch them on are in the two subsections after this list. Bu
 8. **Logos** are real files, never drawn: scenes via `find_logo.py` (assets/logos/ru → thesvg → Simple Icons, pinned), the hook
    from `assets/brand-logos`, coloured.
 
-**Smoothness (Argon's recipe, `smooth-recipe.md`)**
+**Smoothness (`smooth-recipe.md`)**
 
 9. **smooth.py on every tween**: entry 0.4 s `power3.out`, state change ≥ 0.25 s, exit ≥ 0.25 s; no springs, blur, shake,
    pulses, mouse pointer/click rings or char-by-char typing (a line appears whole); one animation at a time.
@@ -33,7 +33,7 @@ config blocks that switch them on are in the two subsections after this list. Bu
 12. **Calm scenes**: no dark inversion of a paper card, no big «01→02→03» numbers, counters show the spoken value, pops are fades;
     a list spoken fast is shown whole with the current row highlighted.
 
-**Pass 3 (Argon on pass 2: 7/6/6/6/7, cause – captions)**
+**Captions and panels**
 
 13. **Captions in phrases**: 3–5 words, the whole phrase at once, each on screen ≥ 1 s, fade in/out 0.14 s, one plate per line
     over the speaker so the box width is fixed; up to 20 characters / 4 words per line over split and speaker; the hook shot keeps
@@ -45,9 +45,9 @@ config blocks that switch them on are in the two subsections after this list. Bu
     full-screen insert, so the speaker stays visible.
 17. **List rows**: 50–54 px in a split, 64–76 px full screen; width is estimated with **wide capitals** (0.7 em, others
     0.58 em, 150 px for number and padding); a long word shrinks the row's font, never a break **inside a word** (no logo in the
-    row if it would break; if a split still breaks it, show the list full screen ≥ 3 s, e.g. a list of «AGENTS.md / CLAUDE.md» held 4.2 s).
+    row if it would break; if a split still breaks it, show the list full screen ≥ 3 s).
 18. **Look at the frames before handing over**: the gate passes text that wraps inside a word; open the frames of every list
-    and every split (a split once showed «CLAUDE.m/d», found only by eye). Argon reviews each step.
+    and every split (a name like «CLAUDE.md» broken in two is found only by eye). Argon reviews each step.
 
 **Which rule wins**
 
@@ -59,15 +59,15 @@ config blocks that switch them on are in the two subsections after this list. Bu
 - Everything else of the canon applies to ads unchanged (50/50 split, text ≥ 32 px, contrast 4.5:1, no empty band, no filler,
   spelling, hook frame 0 sharp). A reel that is not an ad builds by the general canon: no `rhythm`/`captions` block in its config.
 
-**Known gaps, next pass (Argon, open)**
+**Known gaps** (not yet enforced by the plan or the gate)
 
-- Hold the final graphic state about 1 s before a cut (no change in the last ~1 s of a shot) – not yet a rule in the plan or gate.
-- Hook start cards last 1.5–1.8 s on the sped-up timeline; Argon asks for 2.5–3 s – waits for the author's decision, the hook is not changed until then.
-- Argon also asked to lower captions above the speaker's head – kept by the canon and «never on the face» until the author decides.
+- Hold the final graphic state about 1 s before a cut: no change in the last ~1 s of a shot.
+- Hook start cards last 1.5–1.8 s on the sped-up timeline; 2.5–3 s would read better, the hook is not changed yet.
+- Captions above the speaker's head could sit lower; «never on the face» keeps them where they are.
 
-## Config of the ads profile: smoothness over canon 2/3 (02.12.2026)
+## Config of the ads profile: smoothness over canon 2/3
 
-The author on the ad reels: «слишком дёрганое… переделать анимацию, чтобы не было дёргано». For these reels smoothness outranks canon
+For ad reels smoothness outranks canon
 rules 2 and 3 (type change every ~3 s, a new state every 1.5 s) and the 1.5 s «still» checks. This is a **per-project override in
 `reel_config.json`**, never a change of the canon: a config without a `rhythm` block builds and checks exactly as before.
 
@@ -90,10 +90,10 @@ Plans for such a reel: shots of ≥ 2.5 s where the speech allows, no speaker in
 spoken fast is shown whole with a highlight, «Ссылка ниже» (the ending's badge) on screen ≥ 2 s, the ending one split to the last frame.
 The hook scene keeps its look (the static hook card is drawn from it).
 
-## Config of the ads profile, pass 3
+## Config of the ads profile: phrase captions
 
-Argon on pass 2: 7/6/6/6/7, the dominant cause was the captions. At x1.4 the canon flashes changed every
-200-300 ms and the speaker plates changed width with every word. The ads config adds a `captions` block and four rhythm fields:
+At x1.4 the canon flashes change every
+200-300 ms and the speaker plates change width with every word. The ads config adds a `captions` block and four rhythm fields:
 
 ```json
 "captions": {"mode": "phrase", "phrase_min_words": 3, "phrase_max_words": 5, "phrase_min_s": 1.0, "phrase_fade": 0.14,

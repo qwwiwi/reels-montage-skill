@@ -1,0 +1,4 @@
+# Python deps of skills/stories
+pillow>=10       # plates and caption frames
+pillow-heif>=0.16 # optional: read iPhone HEIC photos
+pytest>=8        # tests

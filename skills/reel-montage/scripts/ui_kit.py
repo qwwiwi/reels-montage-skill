@@ -10,7 +10,7 @@ built from a component takes that stylesheet as it is and adapts it to a 1080 px
 * type is never below the reel's floors after scaling: 32 px for text, 40 px for monospace (the gate's ``MIN_TEXT_PX`` / ``MIN_MONO_PX``).
 
 The fonts of the library (Inter Tight, JetBrains Mono, variable woff2) are copied into the project; ``font_faces`` declares them.
-Nothing is downloaded: the kit is a folder the owner supplied next to ``reel_config.json`` (``"ui_kit": "html-components"``).
+Nothing is downloaded: the kit is a folder the author supplied next to ``reel_config.json`` (``"ui_kit": "html-components"``).
 """
 
 from __future__ import annotations

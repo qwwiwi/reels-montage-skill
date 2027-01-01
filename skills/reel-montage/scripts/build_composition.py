@@ -228,7 +228,7 @@ def build_project(
     layers: list[str] = []
     states: dict[int, list[float]] = {}
     scene_bg: dict[int, str] = {}
-    owner_files: dict[str, Path] = {}          # project-relative target -> the owner's file
+    user_files: dict[str, Path] = {}          # project-relative target -> the author's file
     ctx = scenes.SceneContext(account=cfg.account, assets_dir=cfg.assets_dir, ui_kit=cfg.ui_kit, rhythm=cfg.rhythm)
     used: set[str] = set()
     tr = cfg.rhythm.transition_s
@@ -250,7 +250,7 @@ def build_project(
             html = html.replace(old, f'data-duration="{num(sc.end - sc.start + tail)}"', 1)
         layers.append(html)
         gs += built.gsap
-        owner_files.update({dst: src for src, dst in built.files})
+        user_files.update({dst: src for src, dst in built.files})
         used.update(built.components)
         states[sc.n] = sorted({*built.states, *rp.scene_times(sc)})
         scene_bg[sc.shot] = sc.bg
@@ -278,7 +278,7 @@ def build_project(
         markup, g_lines = caption_html(g, slot, scene_bg.get(g.shot), plan, cfg)
         caps.append(markup)
         gs += g_lines
-    gs = smooth.smooth_lines(gs, cfg.rhythm.anim_min_s)  # the smoothness recipe of 02.12.2026 over every scene and caption tween
+    gs = smooth.smooth_lines(gs, cfg.rhythm.anim_min_s)  # the smoothness recipe over every scene and caption tween
     gs += tr_lines                # soft transitions last: at a shared time they win over the shot's own framing set
 
     page = f"""<!doctype html>
@@ -315,7 +315,7 @@ tl.seek(0);
         for name, src in ui_kit.font_files(cfg.ui_kit).items():
             shutil.copyfile(src, out_dir / "assets" / "fonts" / f"{name}.woff2")
     shutil.copyfile(NODE_MODULES / "gsap" / "dist" / "gsap.min.js", out_dir / "assets" / "gsap.min.js")
-    for dst, src in owner_files.items():       # only files the owner supplied are copied: nothing is downloaded
+    for dst, src in user_files.items():       # only files the author supplied are copied: nothing is downloaded
         (out_dir / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, out_dir / dst)
     target = out_dir / "assets" / "cut.mp4"

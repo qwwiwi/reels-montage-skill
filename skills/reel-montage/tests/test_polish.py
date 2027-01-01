@@ -1,4 +1,4 @@
-"""QA-v3 polish round: no decorative filler, large readable text, the ending code word, the dark palette (generator, gate, plan, frames)."""
+"""Polish rules: no decorative filler, large readable text, the ending code word, the dark palette (generator, gate, plan, frames)."""
 
 import json
 from pathlib import Path
@@ -142,7 +142,7 @@ def test_rendered_light_share_is_measured_on_the_frames() -> None:
 
 
 def test_contact_sheet_times_are_dense_in_the_last_six_seconds() -> None:
-    """The brief: a frame every 0.5 s, every 0.25 s for the last 6 s."""
+    """A frame every 0.5 s, every 0.25 s for the last 6 s."""
     t = rc.sheet_times(41.83)
     assert t[0] == 0.0 and t[1] == 0.5 and t == sorted(set(t))
     tail = [x for x in t if x >= 41.83 - 6.0]
